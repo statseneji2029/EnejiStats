@@ -244,7 +244,7 @@ export default function StatsRequests({ active }: { active: boolean }) {
                           <strong>{entityName(row)}</strong>
                           {urgent ? <span class="pill pill-red">Within 24h</span> : null}
                           {actions.assign && kickoffInstant(row.match_date || row.event_date, row.match_time, row.match_timezone) !== null && kickoffMs(row) > Date.now()
-                            ? <Countdown compact to={kickoffInstant(row.match_date || row.event_date, row.match_time, row.match_timezone)} label="Assign within" doneLabel="Kick-off reached" /> : null}
+                            ? <Countdown compact to={kickoffInstant(row.match_date || row.event_date, row.match_time, row.match_timezone)} label="Assign within" doneLabel="Kick-off reached" title="This request has no officer" detail="Assign an officer as early as possible: they must accept at least 2 hours before kick-off. A request with no officer at kick-off is cancelled and its tokens are refunded." /> : null}
                           {needsTokenReview(row) ? <span class="pill pill-red">Token review</span> : null}
                           {row.awaiting_players ? <span class="pill pill-yellow">Players still open</span> : null}
                         </span>

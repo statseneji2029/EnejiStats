@@ -1,6 +1,9 @@
 /**
  * Tracker metric registries.
  *
+ * A goalkeeper has no Passes button: every pass a goalkeeper plays (short, long or a restart) is a
+ * Distribution, so it is counted once and in one place.
+ *
  * CLUB_SECTIONS mirrors _CLUB_TRACKER_FIELD_REGISTRY and PLAYER_SECTIONS mirrors _METRIC_REGISTRY in
  * backend/app/stats_tracker_routes.py: a key, type or outcome that is not listed there is rejected
  * by the submit route, so nothing here may be renamed without changing the server.
@@ -8,6 +11,8 @@
 export type Choice = [key: string, label: string];
 export interface Metric {
   key: string; label: string; icon: string; types: Choice[]; outcomes?: Choice[];
+  /** Shorter name for the compact metric buttons. */
+  short?: string;
   /** Player tracker only. */
   outfieldOnly?: boolean; goalkeeperOnly?: boolean; goalkeeperAvailable?: boolean;
   /** For "substitutions" on the player tracker: reasons shown after choosing On / Off. */
@@ -45,6 +50,17 @@ export const CLUB_METRICS: Record<string, Metric> = Object.fromEntries(CLUB_SECT
 export const PLAYER_ATTRIBUTED = new Set(['goals', 'assists', 'cards', 'substitutions']);
 export const CLUB_FAILURES = new Set(['unsuccessful', 'lost', 'foul', 'off_target', 'blocked', 'woodwork']);
 
+/* ── Outcomes: what counts as a success (green tick) and a failure (red cross) ── */
+export type Tone = 'ok' | 'bad' | 'neutral';
+const SUCCESS_OUTCOMES = new Set(['successful', 'won', 'on_target', 'saved']);
+const FAILURE_OUTCOMES = new Set(['unsuccessful', 'lost', 'foul', 'off_target', 'blocked', 'woodwork', 'goal']);
+/** A shot that misses the goal is neither a save nor a goal conceded for the goalkeeper who faced it. */
+export const outcomeTone = (metric: string, outcome: string | null | undefined): Tone => {
+  const value = String(outcome ?? '');
+  if (metric === 'shots_faced' && value === 'off_target') return 'neutral';
+  return SUCCESS_OUTCOMES.has(value) ? 'ok' : FAILURE_OUTCOMES.has(value) ? 'bad' : 'neutral';
+};
+
 /* ── Player tracker ─────────────────────────────────────────── */
 export const PLAYER_SECTIONS: MetricSection[] = [
   { id: 'attack', title: 'Attack', metrics: [
@@ -53,7 +69,7 @@ export const PLAYER_SECTIONS: MetricSection[] = [
     { key: 'assists', label: 'Assists', icon: 'fa-hands-helping', outfieldOnly: true, types: [['open_play', 'Open Play'], ['set_piece', 'Set Piece'], ['transition', 'Transition']] },
     { key: 'key_passes', label: 'Key Passes', icon: 'fa-lightbulb', outfieldOnly: true, types: [['open_play', 'Open Play'], ['set_piece', 'Set Piece'], ['penetrative', 'Penetrative / Delivery']] },
     { key: 'crosses', label: 'Crosses', icon: 'fa-share', outfieldOnly: true, outcomes: YES_NO, types: [['open_play', 'Open Play'], ['cutback', 'Cutback'], ['set_piece', 'Set Piece']] },
-    { key: 'passes', label: 'Passes', icon: 'fa-right-left', outfieldOnly: true, goalkeeperAvailable: true, outcomes: YES_NO, types: [['short_medium', 'Short / Medium'], ['long', 'Long'], ['through_ball', 'Through Ball']] },
+    { key: 'passes', label: 'Passes', icon: 'fa-right-left', outfieldOnly: true, outcomes: YES_NO, types: [['short_medium', 'Short / Medium'], ['long', 'Long'], ['through_ball', 'Through Ball']] },
     { key: 'dribbles', label: 'Dribbles', icon: 'fa-person-running', outfieldOnly: true, goalkeeperAvailable: true, outcomes: YES_NO, types: [['standard', 'Standard'], ['progressive', 'Progressive'], ['take_on', 'Take-On']] },
     { key: 'carries', label: 'Carries', icon: 'fa-road', outfieldOnly: true, outcomes: YES_NO, types: [['standard', 'Standard'], ['progressive', 'Progressive'], ['final_third', 'Final Third']] },
     { key: 'big_chances', label: 'Big Chances', icon: 'fa-star', outfieldOnly: true, types: [['created', 'Created'], ['missed', 'Missed']] },
@@ -62,12 +78,12 @@ export const PLAYER_SECTIONS: MetricSection[] = [
     { key: 'tackles', label: 'Tackles', icon: 'fa-shield-halved', outfieldOnly: true, outcomes: [['won', 'Won'], ['lost', 'Lost'], ['foul', 'Foul']], types: [['standing', 'Standing'], ['sliding', 'Sliding / Recovery'], ['pressing', 'Pressing']] },
     { key: 'duels', label: 'Duels', icon: 'fa-arrows-up-down', outfieldOnly: true, goalkeeperAvailable: true, outcomes: [['won', 'Won'], ['lost', 'Lost']], types: [['ground', 'Ground'], ['aerial', 'Aerial'], ['loose_ball', 'Loose Ball']] },
     { key: 'recoveries', label: 'Recoveries', icon: 'fa-rotate', outfieldOnly: true, types: [['defensive', 'Defensive Third'], ['midfield', 'Midfield / Second Ball'], ['attacking', 'Attacking Third']] },
-    { key: 'interceptions', label: 'Interceptions', icon: 'fa-hand', outfieldOnly: true, goalkeeperAvailable: true, types: [['pass', 'Pass'], ['cross', 'Cross'], ['shot', 'Shot / Pass Block']] },
+    { key: 'interceptions', label: 'Interceptions', short: 'Intercept.', icon: 'fa-hand', outfieldOnly: true, goalkeeperAvailable: true, types: [['pass', 'Pass'], ['cross', 'Cross'], ['shot', 'Shot / Pass Block']] },
     { key: 'clearances', label: 'Clearances', icon: 'fa-broom', outfieldOnly: true, goalkeeperAvailable: true, types: [['headed', 'Headed'], ['kicked', 'Kicked'], ['other', 'Other']] },
     { key: 'blocks', label: 'Blocks', icon: 'fa-stop', outfieldOnly: true, types: [['shot', 'Shot'], ['pass', 'Pass'], ['cross', 'Cross']] },
     { key: 'fouls_won', label: 'Fouls Won', icon: 'fa-scale-balanced', outfieldOnly: true, goalkeeperAvailable: true, types: [['attacking', 'Attacking Third'], ['midfield', 'Midfield'], ['defensive', 'Defensive Third']] },
-    { key: 'fouls_committed', label: 'Fouls Committed', icon: 'fa-hand-fist', outfieldOnly: true, goalkeeperAvailable: true, types: [['tactical', 'Tactical / Challenge'], ['handball', 'Handball'], ['dangerous', 'Dangerous Area']] },
-    { key: 'defensive_errors', label: 'Defensive Errors', icon: 'fa-triangle-exclamation', outfieldOnly: true, types: [['led_to_shot', 'Led to Shot'], ['led_to_goal', 'Led to Goal'], ['possession_loss', 'Possession Loss']] },
+    { key: 'fouls_committed', label: 'Fouls Committed', short: 'Fouls', icon: 'fa-hand-fist', outfieldOnly: true, goalkeeperAvailable: true, types: [['tactical', 'Tactical / Challenge'], ['handball', 'Handball'], ['dangerous', 'Dangerous Area']] },
+    { key: 'defensive_errors', label: 'Defensive Errors', short: 'Def. Errors', icon: 'fa-triangle-exclamation', outfieldOnly: true, types: [['led_to_shot', 'Led to Shot'], ['led_to_goal', 'Led to Goal'], ['possession_loss', 'Possession Loss']] },
   ] },
   { id: 'discipline', title: 'Discipline', metrics: [
     { key: 'cards', label: 'Cards', icon: 'fa-square', outfieldOnly: true, goalkeeperAvailable: true, types: [['yellow', 'Yellow'], ['second_yellow', 'Second Yellow'], ['red', 'Straight Red']] },
@@ -75,15 +91,15 @@ export const PLAYER_SECTIONS: MetricSection[] = [
     { key: 'substitutions', label: 'Substitution', icon: 'fa-people-arrows', goalkeeperAvailable: true, types: [['on', 'Came On'], ['off', 'Went Off']], reasons: [['tactical', 'Tactical'], ['injury', 'Injury'], ['forced', 'Forced']] },
   ] },
   { id: 'advanced', title: 'Advanced', metrics: [
-    { key: 'pressure_actions', label: 'Pressure Actions', icon: 'fa-compress', outfieldOnly: true, outcomes: YES_NO, types: [['press', 'Press'], ['counterpress', 'Counterpress'], ['pressure_on_ball', 'Pressure on Ball']] },
-    { key: 'possession_losses', label: 'Possession Losses', icon: 'fa-exclamation', outfieldOnly: true, types: [['dispossessed', 'Dispossessed'], ['bad_touch', 'Bad Touch'], ['misplaced_pass', 'Misplaced Pass']] },
+    { key: 'pressure_actions', label: 'Pressure Actions', short: 'Pressure', icon: 'fa-compress', outfieldOnly: true, outcomes: YES_NO, types: [['press', 'Press'], ['counterpress', 'Counterpress'], ['pressure_on_ball', 'Pressure on Ball']] },
+    { key: 'possession_losses', label: 'Possession Losses', short: 'Poss. Lost', icon: 'fa-exclamation', outfieldOnly: true, types: [['dispossessed', 'Dispossessed'], ['bad_touch', 'Bad Touch'], ['misplaced_pass', 'Misplaced Pass']] },
   ] },
   { id: 'goalkeeping', title: 'Goalkeeping', metrics: [
     { key: 'saves', label: 'Saves', icon: 'fa-hands', goalkeeperOnly: true, types: [['open_play', 'Open Play'], ['close', 'Close-range / 1v1'], ['set_piece', 'Set Piece / Penalty']] },
     { key: 'shots_faced', label: 'Shots Faced', icon: 'fa-crosshairs', goalkeeperOnly: true, outcomes: [['saved', 'Saved'], ['goal', 'Goal'], ['off_target', 'Off Target / Missed']], types: [['open_play', 'Open Play'], ['set_piece', 'Set Piece'], ['penalty', 'Penalty']] },
     { key: 'claims', label: 'Claims', icon: 'fa-hand', goalkeeperOnly: true, outcomes: YES_NO, types: [['high_low_cross', 'High / Low Cross'], ['set_piece', 'Set Piece'], ['aerial_other', 'Aerial / Other']] },
     { key: 'punches', label: 'Punches', icon: 'fa-hand-back-fist', goalkeeperOnly: true, outcomes: YES_NO, types: [['cross', 'Cross'], ['under_pressure', 'Under Pressure'], ['other', 'Other']] },
-    { key: 'distribution', label: 'Distribution', icon: 'fa-right-left', goalkeeperOnly: true, outcomes: YES_NO, types: [['short', 'Short'], ['long', 'Long'], ['restart', 'Restart']] },
+    { key: 'distribution', label: 'Distribution', icon: 'fa-right-left', goalkeeperOnly: true, outcomes: YES_NO, types: [['short', 'Short Pass'], ['long', 'Long Pass'], ['restart', 'Restart']] },
   ] },
 ];
 export const PLAYER_METRICS: Record<string, Metric> = Object.fromEntries(PLAYER_SECTIONS.flatMap((s) => s.metrics.map((m) => [m.key, m])));
@@ -110,7 +126,7 @@ export function sectionsFor(position: string, category: string): MetricSection[]
 }
 
 const HEATMAP_OUTFIELD = new Set(['goals', 'assists', 'shots', 'passes', 'dribbles', 'crosses', 'fouls_won', 'possession_losses', 'duels', 'tackles', 'interceptions', 'clearances', 'offsides', 'key_passes', 'carries', 'blocks', 'recoveries', 'defensive_errors', 'pressure_actions']);
-const HEATMAP_KEEPER = new Set(['saves', 'shots_faced', 'punches', 'claims', 'distribution', 'passes', 'clearances', 'interceptions', 'duels', 'tackles', 'fouls_won']);
+const HEATMAP_KEEPER = new Set(['saves', 'shots_faced', 'punches', 'claims', 'distribution', 'clearances', 'interceptions', 'duels', 'tackles', 'fouls_won']);
 export const needsLocation = (metric: string, position: string): boolean => (isGoalkeeper(position) ? HEATMAP_KEEPER : HEATMAP_OUTFIELD).has(metric);
 
 /** Singular event names the server maps back to a metric (_EVENT_TYPE_TO_METRIC). */

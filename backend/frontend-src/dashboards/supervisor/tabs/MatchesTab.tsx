@@ -116,7 +116,7 @@ function MatchList({ active, onOpen }: { active: boolean; onOpen: (id: string) =
                 </span>
                 <strong class="sv-match__name">{fixtureName(match)}</strong>
                 {match.kickoff && !match.status.toLowerCase().startsWith('cancel') && match.status.toLowerCase() !== 'completed' && new Date(match.kickoff).getTime() > Date.now()
-                  ? <span class="countdown-row"><Countdown to={match.kickoff} compact label={c?.waiting ? `${c.waiting} waiting · assign within` : 'Kick-off in'} doneLabel="Kicked off" /></span> : null}
+                  ? <span class="countdown-row"><Countdown to={match.kickoff} compact label={c?.waiting ? `${c.waiting} waiting · assign within` : 'Kick-off in'} doneLabel="Kicked off" title={c?.waiting ? 'Requests are waiting for an officer' : 'Kick-off'} detail={c?.waiting ? 'Assign an officer now: they must accept at least 2 hours before kick-off, and a request with no officer at kick-off is cancelled and refunded.' : 'Every request on this match has an officer. Officers are due at the venue 30 minutes before kick-off and the match clock unlocks at kick-off.'} /></span> : null}
                 <span class="sv-muted">{place(match.venue, match.venue_state, match.venue_country) || 'Venue not set'}</span>
                 {match.competition ? <span class="sv-muted">{match.competition}</span> : null}
                 {c ? (

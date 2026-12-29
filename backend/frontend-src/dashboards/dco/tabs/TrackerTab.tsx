@@ -6,7 +6,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { isAbortError, trackerApi } from '../api';
 import EmptyState from '../components/EmptyState';
 import EnejiLoader from '../components/EnejiLoader';
-import { errorText, formatDate, formatTime } from '../lib/format';
+import { errorText, formatDate, formatTime, kickoffOf } from '../lib/format';
 import { useDco } from '../state/useDco';
 import type { Assignment, Dict, TrackingContext } from '../types';
 import { assignmentTitle, fixtureLabel, isTrackable, trackingWindow } from './assignments/logic';
@@ -96,7 +96,13 @@ export default function TrackerTab(_props: { active: boolean }) {
   if (!mounted.length) {
     return <div class="card"><EmptyState icon="fa-clipboard-question" title="This assignment is no longer available" hint="It may have been cancelled or reassigned."><button type="button" class="btn btn-outline btn-sm" style="margin-top:.5rem;" onClick={() => { closeTracker(); goTab('assignments'); }}>Back to Assignments</button></EmptyState></div>;
   }
+  // The scheduled kick-off: the server's reading first, then the fixture's own date and time. The match clock stays locked until then.
+  const facts = loaded.context.match;
+  const fromServer = loaded.context.kickoff_at ? Date.parse(loaded.context.kickoff_at) : NaN;
+  const kickoffAt = Number.isFinite(fromServer) ? fromServer
+    : mounted[0].kickoffAt ?? ((facts.match_time || mounted[0].matchTime) ? kickoffOf(facts.match_date || mounted[0].matchDate, facts.match_time || mounted[0].matchTime)?.getTime() ?? null : null);
+  const kickoffLabel = formatTime(facts.match_time || mounted[0].matchTime);
   return session.mode === 'club'
-    ? <ClubTracker key={session.nonce} context={loaded.context} assignment={mounted[0]} draft={loaded.draft} onRefreshLineups={() => { void refreshLineups(); }} refreshing={refreshing} />
-    : <PlayerTracker key={session.nonce} context={loaded.context} assignments={session.assignmentIds.map((id) => mounted.find((a) => a.id === id)).filter((a): a is Assignment => !!a)} draft={loaded.draft} />;
+    ? <ClubTracker key={session.nonce} context={loaded.context} assignment={mounted[0]} draft={loaded.draft} onRefreshLineups={() => { void refreshLineups(); }} refreshing={refreshing} kickoffAt={kickoffAt} kickoffLabel={kickoffLabel} />
+    : <PlayerTracker key={session.nonce} context={loaded.context} assignments={session.assignmentIds.map((id) => mounted.find((a) => a.id === id)).filter((a): a is Assignment => !!a)} draft={loaded.draft} kickoffAt={kickoffAt} kickoffLabel={kickoffLabel} />;
 }

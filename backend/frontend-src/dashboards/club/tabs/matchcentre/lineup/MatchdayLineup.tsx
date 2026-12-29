@@ -611,7 +611,7 @@ function App({ wantedMatch, toast }) {
             <button class="btn btn-primary" disabled={busy || blocked || !canLineup} onClick={() => save('submitted')}>{busy ? 'Saving…' : 'Submit / Update lineup'}</button>
           </div>
           <div class="hint">Squad, starting XI and substitutes can be submitted or updated until the scheduled kick-off. Editing closes when the match begins.</div>
-          {Number.isFinite(ko) && canLineup ? <div class="countdown-row"><Countdown to={ko} label="Lineup closes in" doneLabel="Lineup closed" /></div> : null}
+          {Number.isFinite(ko) && canLineup ? <div class="countdown-row"><Countdown to={ko} label="Lineup closes in" doneLabel="Lineup closed" title="Matchday lineup" detail="The lineup can be submitted or changed until kick-off. The officer tracking the match takes every starting position and substitute from it." /></div> : null}
           {showHist && history.length ? (<div class="hist">{history.slice().reverse().map((it, i) => (<div key={i}><b>Revision {it.revision || '—'} · {String(it.status || 'draft').toUpperCase()}</b><span>{it.saved_at ? new Date(it.saved_at).toLocaleString() : 'Previous saved version'}</span></div>))}</div>) : null}
         </section>
       </div>

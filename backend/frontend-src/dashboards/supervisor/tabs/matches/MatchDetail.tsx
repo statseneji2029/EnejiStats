@@ -1,5 +1,5 @@
 /** One match: lineups, who is covered, which officers can take it, and assigning them. */
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { operationsApi } from '../../api';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import EmptyState from '../../components/EmptyState';
@@ -30,6 +30,28 @@ function AssignPanel({ detail, onDone }: { detail: Detail; onDone: () => void })
   const [picked, setPicked] = useState<string[]>([]);
   const [notes, setNotes] = useState('');
   const [busy, setBusy] = useState('');
+  // Finding the right officer quickly on matchday: by name or place, close to the venue, and free to take work.
+  const [query, setQuery] = useState('');
+  const [nearVenue, setNearVenue] = useState(false);
+  const [freeOnly, setFreeOnly] = useState(false);
+  const sameArea = (o: MatchOfficer) => {
+    const norm = (value?: string) => (value || '').trim().toLowerCase();
+    const state = norm(match.venue_state), lga = norm(match.venue_lga);
+    return (!!state && norm(o.state) === state) || (!!lga && norm(o.lga) === lga);
+  };
+  const shown = useMemo(() => {
+    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    return officers
+      .filter((o) => !freeOnly || (o.eligible && !o.team && o.players < limits.players_per_officer))
+      .filter((o) => !nearVenue || sameArea(o))
+      .filter((o) => { const hay = [o.name, o.city, o.lga, o.state, o.country, o.tier ? `tier ${o.tier}` : ''].join(' ').toLowerCase(); return words.every((w) => hay.includes(w)); })
+      // Officers already on this match first, then those who can take it, then those nearest the ground.
+      .map((o, index) => ({ o, index, rank: (o.recruited || o.team || o.players ? 0 : 4) + (o.eligible ? 0 : 2) + (sameArea(o) ? 0 : 1) }))
+      .sort((a, b) => a.rank - b.rank || a.index - b.index).map(({ o }) => o);
+  }, [officers, query, nearVenue, freeOnly, match.venue_state, match.venue_lga, limits.players_per_officer]);
+  const onList = officers.filter((o) => o.recruited && !o.standby).length;
+  const onStandby = officers.filter((o) => o.recruited && o.standby).length;
+  const working = officers.filter((o) => o.team || o.players > 0).length;
   const officer = officers.find((o) => o.id === officerId) ?? null;
   const free = players.filter((p) => p.assignable);
   const room = officer ? Math.max(0, limits.players_per_officer - officer.players) : limits.players_per_officer;
@@ -67,9 +89,27 @@ function AssignPanel({ detail, onDone }: { detail: Detail; onDone: () => void })
       <div class="card">
         <SectionHead icon="fa-user-shield" title="Officers" note="Your team first, then officers without a supervisor" />
         {closed ? <p class="info-note">{closed}</p> : null}
-        {officers.length === 0 ? <EmptyState compact icon="fa-user-slash" title="No officers available" hint="Add officers in My Officers." /> : (
+        {officers.length ? (
+          <>
+            <dl class="sv-facts sv-facts--tight">
+              <div><dt>On the match list</dt><dd>{onList} of {limits.officers_per_match}</dd></div>
+              <div><dt>Standby</dt><dd>{onStandby}</dd></div>
+              <div><dt>With work on this match</dt><dd>{working}</dd></div>
+              <div><dt>Players still waiting</dt><dd>{free.length}</dd></div>
+            </dl>
+            <div class="sv-finder" role="search">
+              <label class="sr-only" for={`officer-search-${match.match_id}`}>Find an officer</label>
+              <input id={`officer-search-${match.match_id}`} type="search" value={query} placeholder="Find an officer by name, town or state" onInput={(event) => setQuery(event.currentTarget.value)} />
+              <label class="sv-finder__toggle"><input type="checkbox" checked={nearVenue} disabled={!match.venue_state && !match.venue_lga} onChange={(event) => setNearVenue(event.currentTarget.checked)} /> Near the venue{match.venue_state ? ` (${match.venue_state})` : ''}</label>
+              <label class="sv-finder__toggle"><input type="checkbox" checked={freeOnly} onChange={(event) => setFreeOnly(event.currentTarget.checked)} /> Free to take work</label>
+              <span class="sv-muted">{shown.length} of {officers.length}</span>
+            </div>
+          </>
+        ) : null}
+        {officers.length === 0 ? <EmptyState compact icon="fa-user-slash" title="No officers available" hint="Add officers in My Officers." />
+          : shown.length === 0 ? <EmptyState compact icon="fa-magnifying-glass" title="No officer matches" hint="Clear the search or the filters to see everyone." /> : (
           <ul class="sv-officers">
-            {officers.map((item: MatchOfficer) => (
+            {shown.map((item: MatchOfficer) => (
               <li key={item.id} class={`sv-officer ${officerId === item.id ? 'sv-officer--on' : ''} ${item.eligible ? '' : 'sv-officer--off'}`}>
                 <label class="sv-officer__pick">
                   <input type="radio" name={`officer-${match.match_id}`} checked={officerId === item.id} disabled={!item.eligible || !!closed} onChange={() => setOfficerId(item.id)} />
@@ -77,8 +117,10 @@ function AssignPanel({ detail, onDone }: { detail: Detail; onDone: () => void })
                   <span class="sv-officer__main">
                     <strong>{item.name}</strong>
                     <PresenceLabel presence={item.presence} />
+                    {place(item.city, item.lga, item.state) ? <span class="sv-muted"><i class="fas fa-location-dot" aria-hidden="true"></i> {place(item.city, item.lga, item.state)}</span> : null}
                     <span class="sv-chips">
                       <Tag tone={item.in_team ? 'blue' : 'grey'}>{item.in_team ? 'Your team' : 'No supervisor yet'}</Tag>
+                      {sameArea(item) ? <Tag tone="green">Near the venue</Tag> : null}
                       {item.tier ? <Tag>Tier {item.tier}</Tag> : null}
                       {item.team ? <Tag tone="green">Whole match</Tag> : null}
                       {item.players ? <Tag tone="green">{plural(item.players, 'player')}</Tag> : null}

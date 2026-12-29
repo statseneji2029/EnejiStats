@@ -1,35 +1,42 @@
 {
-  "_ConfirmDialog-588yCRra.js": {
-    "file": "dashboards/dco/ConfirmDialog-588yCRra.js",
+  "_ConfirmDialog-a9PvTHyR.js": {
+    "file": "dashboards/dco/ConfirmDialog-a9PvTHyR.js",
     "name": "ConfirmDialog",
     "imports": [
       "frontend-src/dashboards/dco/index.tsx",
-      "_ModalDrawer-BgmeKoYK.js"
+      "_ModalDrawer-BgwuU2Hv.js"
     ]
   },
-  "_ModalDrawer-BgmeKoYK.js": {
-    "file": "dashboards/dco/ModalDrawer-BgmeKoYK.js",
+  "_ModalDrawer-BgwuU2Hv.js": {
+    "file": "dashboards/dco/ModalDrawer-BgwuU2Hv.js",
     "name": "ModalDrawer",
     "imports": [
       "frontend-src/dashboards/dco/index.tsx"
     ]
   },
-  "_SubTabs-Cz2RvmRp.js": {
-    "file": "dashboards/dco/SubTabs-Cz2RvmRp.js",
+  "_SubTabs-B54mPx-Q.js": {
+    "file": "dashboards/dco/SubTabs-B54mPx-Q.js",
     "name": "SubTabs",
     "imports": [
       "frontend-src/dashboards/dco/index.tsx"
     ]
   },
-  "_useLoad-BZofXUQ7.js": {
-    "file": "dashboards/dco/useLoad-BZofXUQ7.js",
+  "_clubEngine-CBPh7Nay.js": {
+    "file": "dashboards/dco/clubEngine-CBPh7Nay.js",
+    "name": "clubEngine",
+    "imports": [
+      "frontend-src/dashboards/dco/index.tsx"
+    ]
+  },
+  "_useLoad-DYQpwuyI.js": {
+    "file": "dashboards/dco/useLoad-DYQpwuyI.js",
     "name": "useLoad",
     "imports": [
       "frontend-src/dashboards/dco/index.tsx"
     ]
   },
   "frontend-src/dashboards/dco/index.tsx": {
-    "file": "dashboards/dco/dco-D6u3rVgG.js",
+    "file": "dashboards/dco/dco-CPgSRUYy.js",
     "name": "dco",
     "src": "frontend-src/dashboards/dco/index.tsx",
     "isEntry": true,
@@ -44,48 +51,49 @@
       "frontend-src/dashboards/dco/tabs/SupportTab.tsx"
     ],
     "css": [
-      "dashboards/dco/dco-LdtVbFsO.css"
+      "dashboards/dco/dco-CWKPa4l3.css"
     ]
   },
   "frontend-src/dashboards/dco/tabs/AccountTab.tsx": {
-    "file": "dashboards/dco/AccountTab-CeZfpP-m.js",
+    "file": "dashboards/dco/AccountTab-CfJ_Dfoz.js",
     "name": "AccountTab",
     "src": "frontend-src/dashboards/dco/tabs/AccountTab.tsx",
     "isDynamicEntry": true,
     "imports": [
       "frontend-src/dashboards/dco/index.tsx",
-      "_SubTabs-Cz2RvmRp.js",
-      "_ConfirmDialog-588yCRra.js",
-      "_useLoad-BZofXUQ7.js",
-      "_ModalDrawer-BgmeKoYK.js"
+      "_SubTabs-B54mPx-Q.js",
+      "_ConfirmDialog-a9PvTHyR.js",
+      "_useLoad-DYQpwuyI.js",
+      "_ModalDrawer-BgwuU2Hv.js"
     ]
   },
   "frontend-src/dashboards/dco/tabs/AssignmentsTab.tsx": {
-    "file": "dashboards/dco/AssignmentsTab-FH-oRPwL.js",
+    "file": "dashboards/dco/AssignmentsTab-C7qTK8DW.js",
     "name": "AssignmentsTab",
     "src": "frontend-src/dashboards/dco/tabs/AssignmentsTab.tsx",
     "isDynamicEntry": true,
     "imports": [
       "frontend-src/dashboards/dco/index.tsx",
-      "_ConfirmDialog-588yCRra.js",
-      "_ModalDrawer-BgmeKoYK.js",
-      "_useLoad-BZofXUQ7.js"
+      "_ConfirmDialog-a9PvTHyR.js",
+      "_ModalDrawer-BgwuU2Hv.js",
+      "_useLoad-DYQpwuyI.js",
+      "_clubEngine-CBPh7Nay.js"
     ]
   },
   "frontend-src/dashboards/dco/tabs/FinanceTab.tsx": {
-    "file": "dashboards/dco/FinanceTab-Dh5MDPXD.js",
+    "file": "dashboards/dco/FinanceTab-BS9uuPxT.js",
     "name": "FinanceTab",
     "src": "frontend-src/dashboards/dco/tabs/FinanceTab.tsx",
     "isDynamicEntry": true,
     "imports": [
       "frontend-src/dashboards/dco/index.tsx",
-      "_ModalDrawer-BgmeKoYK.js",
-      "_SubTabs-Cz2RvmRp.js",
-      "_useLoad-BZofXUQ7.js"
+      "_ModalDrawer-BgwuU2Hv.js",
+      "_SubTabs-B54mPx-Q.js",
+      "_useLoad-DYQpwuyI.js"
     ]
   },
   "frontend-src/dashboards/dco/tabs/NotificationsTab.tsx": {
-    "file": "dashboards/dco/NotificationsTab-D-wI0zkI.js",
+    "file": "dashboards/dco/NotificationsTab-CFvEIaGQ.js",
     "name": "NotificationsTab",
     "src": "frontend-src/dashboards/dco/tabs/NotificationsTab.tsx",
     "isDynamicEntry": true,
@@ -94,53 +102,54 @@
     ]
   },
   "frontend-src/dashboards/dco/tabs/OverviewTab.tsx": {
-    "file": "dashboards/dco/OverviewTab-Dy4zM0sU.js",
+    "file": "dashboards/dco/OverviewTab-TuPPGLtC.js",
     "name": "OverviewTab",
     "src": "frontend-src/dashboards/dco/tabs/OverviewTab.tsx",
     "isDynamicEntry": true,
     "imports": [
       "frontend-src/dashboards/dco/index.tsx",
-      "_ModalDrawer-BgmeKoYK.js",
-      "_useLoad-BZofXUQ7.js"
+      "_ModalDrawer-BgwuU2Hv.js",
+      "_useLoad-DYQpwuyI.js"
     ]
   },
   "frontend-src/dashboards/dco/tabs/RegistrationTab.tsx": {
-    "file": "dashboards/dco/RegistrationTab-BVuZVvSR.js",
+    "file": "dashboards/dco/RegistrationTab-BhTUfIfo.js",
     "name": "RegistrationTab",
     "src": "frontend-src/dashboards/dco/tabs/RegistrationTab.tsx",
     "isDynamicEntry": true,
     "imports": [
       "frontend-src/dashboards/dco/index.tsx",
-      "_SubTabs-Cz2RvmRp.js",
-      "_ConfirmDialog-588yCRra.js",
-      "_useLoad-BZofXUQ7.js",
-      "_ModalDrawer-BgmeKoYK.js"
+      "_SubTabs-B54mPx-Q.js",
+      "_ConfirmDialog-a9PvTHyR.js",
+      "_useLoad-DYQpwuyI.js",
+      "_ModalDrawer-BgwuU2Hv.js"
     ],
     "css": [
       "dashboards/dco/RegistrationTab-CYHLO4CZ.css"
     ]
   },
   "frontend-src/dashboards/dco/tabs/SupportTab.tsx": {
-    "file": "dashboards/dco/SupportTab-DAc1CtB8.js",
+    "file": "dashboards/dco/SupportTab-B2MWrrRx.js",
     "name": "SupportTab",
     "src": "frontend-src/dashboards/dco/tabs/SupportTab.tsx",
     "isDynamicEntry": true,
     "imports": [
       "frontend-src/dashboards/dco/index.tsx",
-      "_useLoad-BZofXUQ7.js"
+      "_useLoad-DYQpwuyI.js"
     ]
   },
   "frontend-src/dashboards/dco/tabs/TrackerTab.tsx": {
-    "file": "dashboards/dco/TrackerTab-Dln5CA64.js",
+    "file": "dashboards/dco/TrackerTab-BFfv49PC.js",
     "name": "TrackerTab",
     "src": "frontend-src/dashboards/dco/tabs/TrackerTab.tsx",
     "isDynamicEntry": true,
     "imports": [
       "frontend-src/dashboards/dco/index.tsx",
-      "_ModalDrawer-BgmeKoYK.js"
+      "_ModalDrawer-BgwuU2Hv.js",
+      "_clubEngine-CBPh7Nay.js"
     ],
     "css": [
-      "dashboards/dco/TrackerTab-Md7O8whO.css"
+      "dashboards/dco/TrackerTab-DicC5h-c.css"
     ]
   }
 }

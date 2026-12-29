@@ -28,7 +28,7 @@ from services import geo_presence
 from routers import live_match_service as live
 from services import positions as _positions
 from services import supervisor_stats_grants as grants
-from services.stats_request_alignment import RELEASED_STATUSES, hydrate_stats_rows, kickoff_datetime
+from services.stats_request_alignment import RELEASED_STATUSES, hydrate_stats_rows, kickoff_datetime, respond_deadline
 
 _database = None
 MongoSerializer = None
@@ -322,6 +322,8 @@ def present(row: dict, now: datetime, aliases: set) -> dict:
         "not_tracked_reason": first(row, "not_tracked_reason"),
         "submission_id": first(row, "submission_id"),
         "assigned_at": iso(row.get("assigned_at") or row.get("created_at")), "accepted_at": iso(row.get("accepted_at")),
+        # The officer must accept or decline by this time (two hours before kickoff).
+        "respond_by": iso(respond_deadline(kickoff, aware(row.get("assigned_at") or row.get("created_at")))) if kickoff else None,
         "submitted_at": iso(row.get("submitted_at")) if state in ("pending_approval", "completed", "returned") else None,
         "home_score": stored.get("home_score"), "away_score": stored.get("away_score"),
         "assigned_by_me": text(stored.get("assigned_by")) in aliases,
@@ -541,6 +543,9 @@ async def control_room(aliases: set) -> dict:
             "status": status,
             "match": {k: lead[k] for k in ("match_id", "home_team", "away_team", "match_date", "match_time", "kickoff",
                                            "venue", "venue_state", "venue_country", "competition")},
+            # The earliest answer deadline among the work this officer has not answered yet.
+            "respond_by": min((r["respond_by"] for r, _ in items if r["status"] == "assigned" and r.get("respond_by")),
+                              default=None),
             "assignments": [{k: r[k] for k in ("assignment_id", "kind", "player_name", "position", "jersey_number",
                                                "club_name", "status", "heatmap")} for r, _ in items],
             "live": None if not live_doc else {
@@ -587,6 +592,19 @@ def alerts_from(cards: List[dict], shown: List[dict], now: datetime) -> List[dic
                            "title": "Request waiting for an officer",
                            "detail": f"{row['player_name'] or row['club_name'] or 'Team'} · {fixture_label(row)}",
                            "dco_id": "", "match_id": row["match_id"], "view": "matches"})
+        answer_by = aware(row.get("respond_by"))
+        if row["status"] == "assigned" and row["dco_id"] and kickoff and kickoff > now and answer_by:
+            who = row["dco_name"] or "The officer"
+            what = f"{row['player_name'] or row['club_name'] or 'Team'} · {fixture_label(row)}"
+            if now > answer_by:
+                alerts.append({"level": "fail", "title": "Assignment not answered in time",
+                               "detail": f"{who} did not accept or decline {what} by 2 hours before kickoff. "
+                                         "Withdraw it and assign another officer.",
+                               "dco_id": row["dco_id"], "match_id": row["match_id"], "view": "matches"})
+            elif answer_by - now <= timedelta(hours=1):
+                alerts.append({"level": "warn", "title": "Answer due within the hour",
+                               "detail": f"{who} has not answered {what} yet.",
+                               "dco_id": row["dco_id"], "match_id": row["match_id"], "view": "matches"})
         if row["status"] == "declined" and kickoff and kickoff > now:
             alerts.append({"level": "warn", "title": "Assignment declined",
                            "detail": f"{row['dco_name']} declined {fixture_label(row)}. {row['decline_reason']}".strip(),
@@ -1174,7 +1192,7 @@ async def assign(request: Request, sid: str, aliases: set, match_id: str, dco_id
     await _join_team(sid, doc)
     listed = ", ".join(names)
     key = f"sup-assign:{mid}:{oid}:{'-'.join(sorted(pids))}"
-    await notify(oid, "dco", "New Assignment", f"Track {listed} in {fixture_label(card)}.", "match_dco_assigned", key, {"match_id": mid})
+    await notify(oid, "dco", "New Assignment", f"Track {listed} in {fixture_label(card)}. Accept or decline at least 2 hours before kickoff.", "match_dco_assigned", key, {"match_id": mid})
     await notify("admin", "admin", "Officer Assigned by Supervisor",
                  f"{person_name(doc)} was assigned to {listed} in {fixture_label(card)}.", "assignment_created", key, {"match_id": mid})
     return {"success": True, "assigned": created}
@@ -1298,7 +1316,7 @@ async def give_stats(request: Request, sid: str, aliases: set, supervisor_name: 
     await _join_team(sid, doc)
     label = fixture_label(card)
     key = f"sup-give:{row['reference_id']}"
-    await notify(oid, "dco", "New Assignment", f"Track {name} in {label}{' with a heatmap' if heatmap else ''}.",
+    await notify(oid, "dco", "New Assignment", f"Track {name} in {label}{' with a heatmap' if heatmap else ''}. Accept or decline at least 2 hours before kickoff.",
                  "match_dco_assigned", key, {"match_id": mid})
     await notify("admin", "admin", "Stats Given by Supervisor",
                  f"{supervisor_name or 'A supervisor'} assigned {person_name(doc)} to {name} in {label}. "
@@ -1356,7 +1374,7 @@ async def create_unlisted(sid: str, aliases: set, dco_id: str, fields: dict) -> 
                       notes=text(fields.get("notes")))
     await db("dco_assignments").insert_one(row)
     await _join_team(sid, doc)
-    await notify(oid, "dco", "New Assignment", f"You have been assigned to track {fixture_label(row)}.",
+    await notify(oid, "dco", "New Assignment", f"You have been assigned to track {fixture_label(row)}. Accept or decline at least 2 hours before kickoff.",
                  "match_dco_assigned", f"sup-assign:{row['assignment_id']}")
     await notify("admin", "admin", "Officer Assigned by Supervisor",
                  f"{person_name(doc)} was assigned to {fixture_label(row)} (not in the Match Centre).",

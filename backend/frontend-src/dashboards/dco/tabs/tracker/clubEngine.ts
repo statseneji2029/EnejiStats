@@ -8,7 +8,7 @@
  */
 import { clock as formatClock, uid } from '../../lib/format';
 import type { Assignment, ClubEvent, Dict, LineupPlayer, Lineups, PossessionSwitch, Side, TrackingContext } from '../../types';
-import { CLUB_FAILURES, CLUB_METRICS, label } from './metrics';
+import { CLUB_FAILURES, CLUB_METRICS, label, outcomeTone } from './metrics';
 import { matchSeconds, periodOf, secondsOf, type ClockSnapshot } from './useMatchClock';
 
 export const SIDES: Side[] = ['home', 'away'];
@@ -51,6 +51,18 @@ export type TeamCounts = Record<Side, Record<string, number>>;
 export function teamCounts(events: ClubEvent[]): TeamCounts {
   const counts: TeamCounts = { home: {}, away: {} };
   for (const event of events) counts[event.team][event.key] = (counts[event.team][event.key] || 0) + 1;
+  return counts;
+}
+/** Successes (green tick) and failures (red cross) per team and metric, for the buttons that have an outcome. */
+export type OutcomeCounts = Record<Side, Record<string, { ok: number; bad: number }>>;
+export function outcomeCounts(events: ClubEvent[]): OutcomeCounts {
+  const counts: OutcomeCounts = { home: {}, away: {} };
+  for (const event of events) {
+    const tone = outcomeTone(event.key, event.outcome);
+    if (tone === 'neutral') continue;
+    const cell = counts[event.team][event.key] ?? (counts[event.team][event.key] = { ok: 0, bad: 0 });
+    cell[tone] += 1;
+  }
   return counts;
 }
 export const scoreOf = (events: ClubEvent[]): Record<Side, number> => ({

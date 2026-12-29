@@ -25,8 +25,8 @@ export function LinkedMatchCard({ group, now, onRequest }) {
         <div class="cm-linked__teams">{fx.home_team || 'Home team'} <span>vs</span> {fx.away_team || 'Away team'}</div>
         <span class={`chip chip-${chip.tone}`}><i class={`fas ${chip.icon}`} aria-hidden="true"></i> {chip.text}</span>
       </header>
-      {w.state === 'open' ? <div class="countdown-row"><Countdown to={w.closesAt} label="Request window closes in" doneLabel="Request window closed" /></div> : null}
-      {w.state === 'early' ? <div class="countdown-row"><Countdown to={w.opensAt} label="Requests open in" doneLabel="Request window open" /></div> : null}
+      {w.state === 'open' ? <div class="countdown-row"><Countdown to={w.closesAt} label="Request window closes in" doneLabel="Request window closed" title="The request window" detail="After this the request window closes: an officer has to be assigned and answer before kick-off, so tracking can no longer be requested for this match." /></div> : null}
+      {w.state === 'early' ? <div class="countdown-row"><Countdown to={w.opensAt} label="Requests open in" doneLabel="Request window open" title="The request window" detail="Stats tracking can only be requested inside the request window before kick-off. The form unlocks by itself when the window opens." /></div> : null}
       <div class="fixture-meta">
         <span><i class="fas fa-calendar" aria-hidden="true"></i> {fmtDate(fx.match_date)}</span>
         {fx.match_time ? <span><i class="fas fa-clock" aria-hidden="true"></i> {fx.match_time} ({fx.match_timezone})</span> : null}

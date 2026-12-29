@@ -11,15 +11,16 @@ import ModalDrawer from '../../components/ModalDrawer';
 import { errorText, uid as newId } from '../../lib/format';
 import { useDco } from '../../state/useDco';
 import type { Assignment, ClubEvent, Dict, LineupPlayer, PossessionSwitch, Side, TrackingContext } from '../../types';
+import ChoiceMatrix from './ChoiceMatrix';
 import ClockBar from './ClockBar';
 import {
-  SIDES, buildEvent, clearLocal, clubPayload, firstConflict, livePayload, loadLocal, playerLines, possessionOf, readGps, rejectReason,
+  SIDES, buildEvent, clearLocal, clubPayload, firstConflict, livePayload, loadLocal, outcomeCounts, playerLines, possessionOf, readGps, rejectReason,
   rosterState, saveLocal, scoreOf, stateFromDraft, storageKey, teamCounts, yellowsOf, type ClubState, type EventInput, type PlayerLine,
 } from './clubEngine';
 import { CLUB_METRICS, CLUB_SECTIONS, PLAYER_ATTRIBUTED, type Metric } from './metrics';
 import { INITIAL_CLOCK, matchSeconds, minuteLabel, useMatchClock } from './useMatchClock';
 
-type Step = 'team' | 'outcome' | 'type' | 'player' | 'assist' | 'off' | 'on';
+type Step = 'team' | 'detail' | 'player' | 'assist' | 'off' | 'on';
 interface Flow { key: string; step: Step; team?: Side; outcome?: string | null; type?: string | null; player?: LineupPlayer; playerOff?: LineupPlayer; }
 type SyncState = 'idle' | 'saving' | 'synced' | 'offline';
 
@@ -59,9 +60,9 @@ function SquadColumn({ side, name, lines, hasLineup }: { side: Side; name: strin
   );
 }
 
-export interface ClubTrackerProps { context: TrackingContext; assignment: Assignment; draft: Dict | null; onRefreshLineups: () => void; refreshing: boolean; }
+export interface ClubTrackerProps { context: TrackingContext; assignment: Assignment; draft: Dict | null; onRefreshLineups: () => void; refreshing: boolean; kickoffAt: number | null; kickoffLabel: string; }
 
-export default function ClubTracker({ context, assignment, draft, onRefreshLineups, refreshing }: ClubTrackerProps) {
+export default function ClubTracker({ context, assignment, draft, onRefreshLineups, refreshing, kickoffAt, kickoffLabel }: ClubTrackerProps) {
   const { uid, toast, reload, closeTracker, goTab, setTrackerBusy } = useDco();
   const key = storageKey(uid, 'club', [assignment.id]);
   const restored = useMemo<ClubState | null>(() => loadLocal<ClubState>(key) ?? stateFromDraft(draft), [key]);
@@ -73,7 +74,8 @@ export default function ClubTracker({ context, assignment, draft, onRefreshLineu
   const [review, setReview] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [sync, setSync] = useState<SyncState>('idle');
-  const [squadOpen, setSquadOpen] = useState(true);
+  const [squadOpen, setSquadOpen] = useState(false);
+  const [logOpen, setLogOpen] = useState(false);
   const submissionId = useRef(newId());
   const submitted = useRef(false);
   const dirtyDraft = useRef(false);
@@ -84,6 +86,7 @@ export default function ClubTracker({ context, assignment, draft, onRefreshLineu
   const names: Record<Side, string> = { home: context.match.home_team || assignment.homeTeam || 'Home', away: context.match.away_team || assignment.awayTeam || 'Away' };
   const roster = useMemo(() => rosterState(lineups, events), [lineups, events]);
   const counts = useMemo(() => teamCounts(events), [events]);
+  const results = useMemo(() => outcomeCounts(events), [events]);
   const score = useMemo(() => scoreOf(events), [events]);
   const lines = useMemo(() => playerLines(lineups, events, roster), [lineups, events, roster]);
   const possession = possessionOf(events, switches, matchSeconds(clock.period, clock.seconds));
@@ -175,16 +178,11 @@ export default function ClubTracker({ context, assignment, draft, onRefreshLineu
       setFlow({ ...flow, team, type: 'substitution', step: 'off' });
       return;
     }
-    if (metric.outcomes?.length) { setFlow({ ...flow, team, step: 'outcome' }); return; }
-    if (metric.types.length === 1) { afterType({ ...flow, team, type: metric.types[0][0] }); return; }
-    setFlow({ ...flow, team, step: 'type' });
+    // One screen for the result and the type: a green tick or a red cross next to each type.
+    if (metric.outcomes?.length || metric.types.length > 1) { setFlow({ ...flow, team, step: 'detail' }); return; }
+    afterType({ ...flow, team, type: metric.types[0][0] });
   };
-  const chooseOutcome = (outcome: string) => {
-    if (!flow) return;
-    const metric = CLUB_METRICS[flow.key];
-    if (metric.types.length === 1) afterType({ ...flow, outcome, type: metric.types[0][0] });
-    else setFlow({ ...flow, outcome, step: 'type' });
-  };
+  const chooseDetail = (outcome: string | null, type: string) => { if (flow) afterType({ ...flow, outcome, type }); };
   const choosePlayer = (player: LineupPlayer) => {
     if (!flow?.team) return;
     if (flow.key === 'goals' && flow.type !== 'penalty') { setFlow({ ...flow, player, step: 'assist' }); return; }
@@ -263,12 +261,8 @@ export default function ClubTracker({ context, assignment, draft, onRefreshLineu
   };
   const back = () => {
     if (!flow) return;
-    const hasOutcome = !!metric?.outcomes?.length;
-    const multiType = (metric?.types.length ?? 0) > 1;
-    const previous: Record<Step, Step | null> = {
-      team: null, outcome: 'team', type: hasOutcome ? 'outcome' : 'team', player: multiType ? 'type' : hasOutcome ? 'outcome' : 'team',
-      assist: 'player', off: 'team', on: 'off',
-    };
+    const hasDetail = !!metric?.outcomes?.length || (metric?.types.length ?? 0) > 1;
+    const previous: Record<Step, Step | null> = { team: null, detail: 'team', player: hasDetail ? 'detail' : 'team', assist: 'player', off: 'team', on: 'off' };
     const step = previous[flow.step];
     if (step) setFlow({ ...flow, step });
   };
@@ -277,28 +271,28 @@ export default function ClubTracker({ context, assignment, draft, onRefreshLineu
 
   return (
     <div class="tk">
-      <div class="card tk-head">
-        <div>
-          <div class="dc-asg__eyebrow">Club match tracker</div>
-          <h2 class="tk-head__title">{names.home} vs {names.away}</h2>
-          <div class="dc-muted">{[context.match.competition, context.match.venue, context.match.match_date].filter(Boolean).join(' · ')}</div>
-        </div>
-        <div class="tk-head__side">
-          <span class={`tk-sync tk-sync--${sync}`} role="status"><i class={`fas ${sync === 'offline' ? 'fa-triangle-exclamation' : sync === 'saving' ? 'fa-spinner fa-spin' : 'fa-tower-broadcast'}`} aria-hidden="true"></i> {sync === 'offline' ? 'Offline — saved on this device' : sync === 'saving' ? 'Publishing…' : sync === 'synced' ? 'Live on Livescore' : 'Not live yet'}</span>
-          {presence ? <span class="tk-sync"><i class="fas fa-location-dot" aria-hidden="true"></i> {presence}</span> : null}
-          <span class={`badge ${synced === 2 ? 'badge-green' : synced ? 'badge-yellow' : 'badge-red'}`}><i class="fas fa-people-group" aria-hidden="true"></i> {synced === 2 ? 'Both lineups synced' : synced ? '1 of 2 lineups synced' : 'No lineup synced'}</span>
-          <button type="button" class="btn btn-sm btn-outline" disabled={refreshing} onClick={onRefreshLineups}><i class={`fas fa-rotate ${refreshing ? 'fa-spin' : ''}`} aria-hidden="true"></i> Refresh lineups</button>
-        </div>
-      </div>
-
-      <ClockBar clock={clock} homeTeam={names.home} awayTeam={names.away} home={score.home} away={score.away} onFullTime={fullTime} locked={submitting}>
-        <div class="tk-possession" role="group" aria-label="Possession">
+      <ClockBar title="Club match tracker" meta={[context.match.competition, context.match.venue, context.match.match_date].filter(Boolean).join(' · ')}
+        clock={clock} homeTeam={names.home} awayTeam={names.away} home={score.home} away={score.away} kickoffAt={kickoffAt} kickoffLabel={kickoffLabel} onFullTime={fullTime} locked={submitting}
+        aside={<>
+          <span class={`tk-sync tk-sync--${sync}`} role="status"><i class={`fas ${sync === 'offline' ? 'fa-triangle-exclamation' : sync === 'saving' ? 'fa-spinner fa-spin' : 'fa-tower-broadcast'}`} aria-hidden="true"></i> {sync === 'offline' ? 'Offline — saved here' : sync === 'saving' ? 'Publishing…' : sync === 'synced' ? 'Live' : 'Not live yet'}</span>
+          {presence ? <span class="tk-sync" title="Your location against the venue"><i class="fas fa-location-dot" aria-hidden="true"></i> {presence}</span> : null}
+        </>}>
+        <div class="tk-possession" role="group" aria-label="Possession — tap the team that has the ball">
           <button type="button" class={`tk-possession__btn tk-possession__btn--home ${possession.currentTeam === 'home' ? 'is-active' : ''}`} onClick={() => hold('home')} disabled={!clock.inPlay} aria-pressed={possession.currentTeam === 'home'}>{possession.home}%</button>
           <div class="tk-possession__bar" aria-hidden="true"><span style={`width:${possession.home}%`}></span></div>
           <button type="button" class={`tk-possession__btn tk-possession__btn--away ${possession.currentTeam === 'away' ? 'is-active' : ''}`} onClick={() => hold('away')} disabled={!clock.inPlay} aria-pressed={possession.currentTeam === 'away'}>{possession.away}%</button>
         </div>
-        <div class="tk-possession__hint">Possession — tap the team that has the ball</div>
+        <p class="tk-match__hint">Possession — tap the team that has the ball. The score follows the goals you record.</p>
       </ClockBar>
+
+      <div class="tk-bar">
+        <div class="tk-bar__row tk-bar__row--actions">
+          <button type="button" class="tk-act" disabled={!events.length} onClick={undo}><i class="fas fa-rotate-left" aria-hidden="true"></i> Undo</button>
+          <button type="button" class="tk-act" disabled={!redo.length} onClick={redoLast}><i class="fas fa-rotate-right" aria-hidden="true"></i> Redo</button>
+          <button type="button" class="tk-act" disabled={refreshing} onClick={onRefreshLineups}><i class={`fas fa-rotate ${refreshing ? 'fa-spin' : ''}`} aria-hidden="true"></i> Lineups</button>
+          <span class={`tk-state ${synced === 2 ? 'tk-state--on' : synced ? 'tk-state--heat' : 'tk-state--off'}`}><i class="fas fa-people-group" aria-hidden="true"></i> {synced === 2 ? 'Both lineups in' : synced ? '1 of 2 lineups in' : 'No lineup yet'}</span>
+        </div>
+      </div>
 
       {clock.phase === 'full_time' ? (
         <div class="card tk-final">
@@ -307,41 +301,47 @@ export default function ClubTracker({ context, assignment, draft, onRefreshLineu
         </div>
       ) : null}
 
-      <div class="card">
+      <section class="tk-logcard">
         <button type="button" class="tk-collapse" aria-expanded={squadOpen} onClick={() => setSquadOpen((open) => !open)}>
           <span><i class="fas fa-people-group" aria-hidden="true"></i> Matchday squads</span><i class={`fas fa-chevron-${squadOpen ? 'up' : 'down'}`} aria-hidden="true"></i>
         </button>
         {squadOpen ? <div class="tk-squads">{SIDES.map((side) => <SquadColumn key={side} side={side} name={names[side]} lines={lines[side]} hasLineup={roster[side].hasLineup} />)}</div> : null}
-      </div>
+      </section>
 
-      {CLUB_SECTIONS.map((section) => (
-        <div class="card" key={section.id}>
-          <div class="card-title">{section.title}</div>
-          <div class="tk-metrics">
-            {section.metrics.map((m) => {
-              const home = counts.home[m.key] || 0, away = counts.away[m.key] || 0;
-              return (
-                <button type="button" key={m.key} class={`tk-metric ${PLAYER_ATTRIBUTED.has(m.key) ? 'tk-metric--player' : ''}`} onClick={() => openMetric(m)} aria-label={`${m.label}. ${names.home} ${home}, ${names.away} ${away}`}>
-                  <i class={`fas ${m.icon}`} aria-hidden="true"></i>
-                  <span class="tk-metric__label">{m.label}</span>
-                  <span class="tk-metric__counts"><span class="tk-count tk-count--home">{home}</span><span class="tk-count tk-count--away">{away}</span></span>
-                  {PLAYER_ATTRIBUTED.has(m.key) ? <span class="tk-metric__tag">by player</span> : null}
-                </button>
-              );
-            })}
+      <section class="tk-pad tk-pad--club" aria-label="Match actions">
+        <p class="tk-pad__key" aria-hidden="true"><span class="tk-count tk-count--home">{names.home}</span><span class="tk-count tk-count--away">{names.away}</span></p>
+        {CLUB_SECTIONS.map((section) => (
+          <div class={`tk-group tk-group--${section.id}`} key={section.id}>
+            <h3 class="tk-group__title">{section.title}</h3>
+            <div class="tk-grid">
+              {section.metrics.map((m) => {
+                const home = counts.home[m.key] || 0, away = counts.away[m.key] || 0;
+                const cell = (side: Side, total: number) => {
+                  const result = results[side][m.key];
+                  return (
+                    <span class={`tk-count tk-count--${side}`}>
+                      {m.outcomes ? <><i class="fas fa-check" aria-hidden="true"></i>{result?.ok ?? 0}<i class="fas fa-xmark" aria-hidden="true"></i>{result?.bad ?? 0}</> : total}
+                    </span>
+                  );
+                };
+                return (
+                  <button type="button" key={m.key} class={`tk-stat ${PLAYER_ATTRIBUTED.has(m.key) ? 'tk-stat--player' : ''} ${flow?.key === m.key ? 'is-open' : ''}`} onClick={() => openMetric(m)}
+                    aria-label={`${m.label}. ${names.home} ${home}, ${names.away} ${away}${PLAYER_ATTRIBUTED.has(m.key) ? '. Recorded for a player' : ''}`}>
+                    <span class="tk-stat__label">{m.label}{PLAYER_ATTRIBUTED.has(m.key) ? <i class="fas fa-user tk-stat__by" aria-hidden="true" title="Recorded for a player"></i> : null}</span>
+                    <span class="tk-stat__val">{cell('home', home)}{cell('away', away)}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </section>
 
-      <div class="card">
-        <div class="card-title" style="justify-content:space-between;">
-          <span><i class="fas fa-list-ol" aria-hidden="true"></i> Match log ({events.length})</span>
-          <span class="btn-row">
-            <button type="button" class="btn btn-sm btn-outline" disabled={!events.length} onClick={undo}><i class="fas fa-rotate-left" aria-hidden="true"></i> Undo</button>
-            <button type="button" class="btn btn-sm btn-outline" disabled={!redo.length} onClick={redoLast}><i class="fas fa-rotate-right" aria-hidden="true"></i> Redo</button>
-          </span>
-        </div>
-        {log.length === 0 ? <p class="dc-muted">Nothing recorded yet. Kick off, then tap an action as it happens.</p> : (
+      <section class="tk-logcard">
+        <button type="button" class="tk-collapse" aria-expanded={logOpen} onClick={() => setLogOpen((open) => !open)}>
+          <span><i class="fas fa-list-ol" aria-hidden="true"></i> Match log ({events.length})</span><i class={`fas fa-chevron-${logOpen ? 'up' : 'down'}`} aria-hidden="true"></i>
+        </button>
+        {logOpen ? (log.length === 0 ? <p class="dc-muted">Nothing recorded yet. Kick off, then tap an action as it happens.</p> : (
           <ol class="tk-log">
             {log.slice(0, 60).map((e) => (
               <li key={e.id} class={`tk-log__item tk-log__item--${e.team}`}>
@@ -353,9 +353,9 @@ export default function ClubTracker({ context, assignment, draft, onRefreshLineu
               </li>
             ))}
           </ol>
-        )}
-        {log.length > 60 ? <p class="dc-muted">Showing the latest 60 of {log.length} actions.</p> : null}
-      </div>
+        )) : null}
+        {logOpen && log.length > 60 ? <p class="dc-muted">Showing the latest 60 of {log.length} actions.</p> : null}
+      </section>
 
       {flow && metric ? (
         <ModalDrawer title={flowTitle} onClose={() => setFlow(null)} width={520}>
@@ -369,11 +369,8 @@ export default function ClubTracker({ context, assignment, draft, onRefreshLineu
             <><div class="tk-flow__label">Which team?</div>
               <div class="tk-choices tk-choices--teams">{SIDES.map((side) => <button type="button" key={side} class={`tk-choice tk-choice--${side}`} data-autofocus={side === (possession.currentTeam ?? 'home') ? true : undefined} onClick={() => chooseTeam(side)}><small>{side === 'home' ? 'Home' : 'Away'}{possession.currentTeam === side ? ' · in possession' : ''}</small>{names[side]}</button>)}</div></>
           ) : null}
-          {flow.step === 'outcome' ? (
-            <><div class="tk-flow__label">Outcome</div><div class="tk-choices">{metric.outcomes!.map(([k, text]) => <button type="button" key={k} class="tk-choice" onClick={() => chooseOutcome(k)}>{text}</button>)}</div></>
-          ) : null}
-          {flow.step === 'type' ? (
-            <><div class="tk-flow__label">Type</div><div class="tk-choices">{metric.types.map(([k, text]) => <button type="button" key={k} class="tk-choice" onClick={() => afterType({ ...flow, type: k })}>{text}</button>)}</div></>
+          {flow.step === 'detail' ? (
+            <><div class="tk-flow__label">{metric.outcomes ? 'Tap the result next to the type' : 'Type'}</div><ChoiceMatrix metric={metric} onPick={chooseDetail} /></>
           ) : null}
           {flow.step === 'player' || flow.step === 'off' || flow.step === 'on' || flow.step === 'assist' ? (
             <>

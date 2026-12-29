@@ -589,6 +589,17 @@ async def _context_for(dco_id: str, assignment_id: str) -> dict:
             "is_club": _is_club_work(row, request_doc)}
 
 
+def _scheduled_kickoff(ctx: dict) -> Optional[datetime]:
+    """The fixture's scheduled kickoff: the match record first (it carries reschedules), then the request, then the assignment."""
+    from services.stats_request_alignment import assignment_kickoff
+    return assignment_kickoff(ctx.get("match"), ctx.get("request"), ctx.get("row"))
+
+
+def _kickoff_iso(ctx: dict) -> Optional[str]:
+    kickoff = _scheduled_kickoff(ctx)
+    return kickoff.isoformat() if kickoff else None
+
+
 @router.get("/api/dco/assignments/{assignment_id}/tracking-context")
 async def tracking_context(assignment_id: str, request: Request):
     """Everything the tracker needs to mount an assignment: the match, both submitted lineups,
@@ -613,6 +624,7 @@ async def tracking_context(assignment_id: str, request: Request):
         "lineups_complete": {side: bool((lineups.get(side) or {}).get("complete")) for side in ("home", "away")},
         "individually_tracked_player_ids": individually,
         "live": _detail(live, lineups) if live else None,
+        "kickoff_at": _kickoff_iso(ctx),
     }))
 
 
@@ -663,6 +675,11 @@ async def push_live(id: str, request: Request):
     status = _text(body.get("status")).lower() or "live"
     if status not in LIVE_STATES:
         raise HTTPException(status_code=422, detail="status must be scheduled, live, half_time or finished")
+    # The match clock cannot run before the scheduled kickoff, whatever the phone's own clock says.
+    from services.stats_request_alignment import kickoff_reached
+    if status != "scheduled" and not kickoff_reached(_scheduled_kickoff(ctx), _now()):
+        raise HTTPException(status_code=409, detail="This match has not reached its scheduled kickoff time. "
+                                                    "The match clock can be started at kickoff.")
     source = "club" if ctx["is_club"] else "player"
     existing = await live_matches.find_one({"match_id": ctx["match_id"]}) or {}
     if existing.get("status") == "finished" and existing.get("final"):

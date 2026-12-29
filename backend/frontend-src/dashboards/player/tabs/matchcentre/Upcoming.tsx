@@ -51,9 +51,9 @@ export function UpcomingItem({ item, now, onCancel, onRequest }) {
       </div>
 
       <div class="countdown-row">
-        {!request && w.state === 'open' ? <Countdown to={w.closesAt} label="Request window closes in" doneLabel="Request window closed" /> : null}
-        {!request && w.state === 'early' ? <Countdown to={w.opensAt} label="Requests open in" doneLabel="Request window open" /> : null}
-        {live && Number.isFinite(w.ko) && w.ko > now ? <Countdown to={w.ko} label={workStarted ? 'Kick-off in' : 'An officer must be assigned within'} doneLabel="Kick-off reached" /> : null}
+        {!request && w.state === 'open' ? <Countdown to={w.closesAt} label="Request window closes in" doneLabel="Request window closed" title="The request window" detail="After this the request window closes: an officer has to be assigned and answer before kick-off, so tracking can no longer be requested for this match." /> : null}
+        {!request && w.state === 'early' ? <Countdown to={w.opensAt} label="Requests open in" doneLabel="Request window open" title="The request window" detail="Stats tracking can only be requested inside the request window before kick-off. The form unlocks by itself when the window opens." /> : null}
+        {live && Number.isFinite(w.ko) && w.ko > now ? <Countdown to={w.ko} label={workStarted ? 'Kick-off in' : 'An officer must be assigned within'} doneLabel="Kick-off reached" title={workStarted ? 'Kick-off' : 'Waiting for an officer'} detail={workStarted ? 'An officer has your request. They track you from kick-off and submit your stats within 5 hours of it.' : 'Your request is with the admin. If no officer is assigned by kick-off, the request is cancelled and your tokens are refunded.'} /> : null}
         {live && !workStarted && Number.isFinite(w.ko) && w.ko > now ? <span class="countdown-row__note">With no officer at kick-off the request is cancelled and your tokens are returned.</span> : null}
       </div>
 

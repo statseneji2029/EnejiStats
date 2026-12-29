@@ -1,3 +1,60 @@
+# Stats tracker, deadlines and supervisor update
+
+Everything below keeps the existing architecture (FastAPI + MongoDB, Preact dashboards built by Vite).
+No route was removed or renamed; `backend/static/dist` is rebuilt.
+
+## DCO stats tracker (player and club)
+
+* **Kick-off lock.** The match clock cannot be started before the scheduled kick-off: the Start button
+  shows the time left, and the server refuses a live clock before kick-off
+  (`/api/dco/{id}/widget/live`). The tracking context now returns `kickoff_at`.
+* **One-screen layout.** A compact match card (fixture, score, clock), player tabs and metric buttons
+  in a fixed number of equal columns, so nothing is wider than the screen. Every metric with an
+  outcome shows its successes as a green tick and its failures as a red cross.
+* **One-tap recording.** Tapping a metric opens one sheet: each type with a green tick and a red cross
+  next to it (`tracker/ChoiceMatrix.tsx`). The club tracker uses the same sheet.
+* **Goalkeepers have no Passes button.** Every pass a goalkeeper plays (short pass, long pass, restart)
+  is a Distribution. Outfield players keep Passes.
+* **The score follows the goals.** A goal recorded for a tracked outfield player counts for their team;
+  a goal conceded by a tracked goalkeeper counts for the opposition. The − / + buttons remain for
+  every other goal.
+* **Undo and redo are whole steps.** A step holds the event (with its time and pitch location), the
+  player's field state before and after, and the goal it put on the scoreboard. Undoing a pass removes
+  its count, its heatmap point and its score change together; Redo restores all three. A single action
+  can also be removed from the action log.
+* **Starting / substitute, Sub on / Sub off.** Before anything is recorded the officer sets whether the
+  player starts or is on the bench (the club's lineup decides when there is one). Going off, a second
+  yellow and a straight red end the player's match: a pop-up counts down 5 seconds and submits that
+  player's stats, with Keep tracking, Undo it and Submit now.
+
+## Stats card (player dashboard)
+
+* For goalkeepers the passing fields are gone; Distribution counts every passing action, including
+  passes recorded by the earlier tracker.
+* Fixed double counting: a pass was added to "passes attempted" twice, a shot on target was also
+  counted as off target, and a ground duel was counted as an aerial duel.
+
+## Time limits, one at a time
+
+* An assignment must be accepted or declined **at least 2 hours before kick-off** (work assigned later
+  than that keeps 30 minutes, never past kick-off). The server enforces it on accept.
+* The assignment card shows one countdown: Respond → Be at the venue → Kick-off → Submit. Tapping or
+  hovering a countdown shows what it is for. "Check in at venue" confirms arrival by location.
+* Every countdown on every dashboard now explains itself the same way (`components/Countdown.tsx`).
+
+## Supervisor dashboard
+
+* Live monitoring: each officer card shows the officer's next deadline (answer, arrive, kick-off, submit).
+* Alerts when an officer has not answered within the time allowed, or is within an hour of it.
+* Match detail: find an officer by name, town or state, "Near the venue" and "Free to take work"
+  filters, officers already on the match listed first, and the match's cover at a glance.
+
+## Tests
+
+`python -m pytest tests` (233 tests) and `bun test tests/frontend` (17 tests for the tracker engine).
+
+---
+
 # What changed in this clean-up
 
 Nothing about the frontend architecture or framework changed (Preact + TypeScript, Vite,

@@ -3746,7 +3746,7 @@ async def admin_bulk_assign_stats_requests(request: Request):
     for rid, dco_id, *_ in plan:
         if dco_id:
             await _send_notification(dco_id, "dco", "New Assignment",
-                                     f"You have been assigned a new stats request (ID: {rid}).",
+                                     f"You have been assigned a new stats request (ID: {rid}). Accept or decline at least 2 hours before kickoff.",
                                      "stats_request_assigned")
     return JSONResponse({"success": True, "assigned": len(results), "results": results})
 
@@ -4158,7 +4158,7 @@ async def _create_assignment(body: AssignmentBody, request: Request, notify: boo
             assignee_id,
             role,
             "New Assignment",
-            f"You have been assigned a new stats request (ID: {body.stats_request_id}).",
+            f"You have been assigned a new stats request (ID: {body.stats_request_id}). Accept or decline at least 2 hours before kickoff.",
             "stats_request_assigned",
         )
 

@@ -330,6 +330,17 @@ html[data-theme="dark"] .dc-core .deadline-item__detail {
 html[data-theme="dark"] .dc-core .deadline-item__open {
     color: #7a98ed
 }
+html[data-theme="dark"] .dc-core .dc-steps li + li::before {
+    background: #35475c
+}
+html[data-theme="dark"] .dc-core .dc-steps li.is-done {
+    color: #82eeaa
+}
+html[data-theme="dark"] .dc-core .dc-chip--ok {
+    background: #20442c;
+    color: #93e7b3;
+    border-color: #3a704d
+}
 html[data-theme="dark"], html[data-theme="dark"] .dc-core {
     --primary: #7ab0f8;
     --accent: #f7e26e;
@@ -635,9 +646,10 @@ html[data-theme="dark"] .dc-core .rg-quote--error {
 html[data-theme="dark"] .dc-core .rg-achievement label span {
     color: #798fae
 }
-html[data-theme="dark"] .dc-core .tk-sync {
-    background: #1a2937;
-    color: #94a7c2
+html[data-theme="dark"] .dc-core .tk {
+    --tk-home: #7ab0f8;
+    --tk-away: #f79c76;
+    --tk-soft: #1e2b3f
 }
 html[data-theme="dark"] .dc-core .tk-sync--synced {
     background: #20442c;
@@ -647,14 +659,52 @@ html[data-theme="dark"] .dc-core .tk-sync--offline {
     background: #524926;
     color: #f3ac81
 }
-html[data-theme="dark"] .dc-core .tk-board__score {
-    color: #f7e26e
+html[data-theme="dark"] .dc-core .tk-match {
+    background: #161b26
 }
-html[data-theme="dark"] .dc-core .tk-minute {
-    color: #f7e26e
+html[data-theme="dark"] .dc-core .tk-match__head {
+    background: linear-gradient(135deg, #234169, #0066cc)
 }
-html[data-theme="dark"] .dc-core .tk-board__controls .btn-outline, html[data-theme="dark"] .dc-core .tk-board__controls .btn-warn-outline {
-    border-color: rgba(41, 47, 61, 0.4)
+html[data-theme="dark"] .dc-core .tk-match__match {
+    background: #1e242a
+}
+html[data-theme="dark"] .dc-core .tk-match__team small {
+    color: #798fae
+}
+html[data-theme="dark"] .dc-core .tk-match__score {
+    background: #161b26;
+    border-color: #40566f;
+    color: #a6b7df
+}
+html[data-theme="dark"] .dc-core .tk-match__step {
+    background: #234169
+}
+html[data-theme="dark"] .dc-core .tk-match__hint {
+    background: #1e242a;
+    color: #798fae
+}
+html[data-theme="dark"] .dc-core .tk-match__half {
+    background: #234169
+}
+html[data-theme="dark"] .dc-core .tk-match__btn {
+    background: #234169
+}
+html[data-theme="dark"] .dc-core .tk-match__btn:disabled {
+    background: #49596e
+}
+html[data-theme="dark"] .dc-core .tk-match__lock {
+    background: #37311a;
+    color: #f3ac81
+}
+html[data-theme="dark"] .dc-core .tk-match__meta {
+    color: #798fae
+}
+html[data-theme="dark"] .dc-core .tk-possession {
+    background: #1e242a
+}
+html[data-theme="dark"] .dc-core .tk-possession__btn {
+    color: #a5b7cf;
+    background: #243346
 }
 html[data-theme="dark"] .dc-core .tk-possession__btn--home.is-active {
     border-color: #374d6a
@@ -662,8 +712,91 @@ html[data-theme="dark"] .dc-core .tk-possession__btn--home.is-active {
 html[data-theme="dark"] .dc-core .tk-possession__btn--away.is-active {
     border-color: #765c3d
 }
-html[data-theme="dark"] .dc-core .tk-stepper button {
-    border-color: rgba(41, 47, 61, 0.4)
+html[data-theme="dark"] .dc-core .tk-tab {
+    background: #234169
+}
+html[data-theme="dark"] .dc-core .tk-tab--away {
+    background: #6b3924
+}
+html[data-theme="dark"] .dc-core .tk-tab.is-active {
+    background: #161b26
+}
+html[data-theme="dark"] .dc-core .tk-bar {
+    background: #161b26
+}
+html[data-theme="dark"] .dc-core .tk-bar__pos {
+    color: #94a7c2
+}
+html[data-theme="dark"] .dc-core .tk-role button {
+    background: #161b26
+}
+html[data-theme="dark"] .dc-core .tk-role button.is-on {
+    background: #234169
+}
+html[data-theme="dark"] .dc-core .tk-state--on {
+    background: #20442c;
+    color: #93e7b3
+}
+html[data-theme="dark"] .dc-core .tk-state--off {
+    background: #3e1d1d;
+    color: #ea8787
+}
+html[data-theme="dark"] .dc-core .tk-state--heat {
+    background: #362919;
+    color: #f79c76
+}
+html[data-theme="dark"] .dc-core .tk-act--warn {
+    background: #161b26;
+    color: #f8af78
+}
+html[data-theme="dark"] .dc-core .tk-positions {
+    color: #94a7c2
+}
+html[data-theme="dark"] .dc-core .tk-positions__spells li {
+    background: #172330
+}
+html[data-theme="dark"] .dc-core .tk-pad {
+    background: #161b26
+}
+html[data-theme="dark"] .dc-core .tk-group__title {
+    color: #f8af78
+}
+html[data-theme="dark"] .dc-core .tk-stat.is-open {
+    background: #234169
+}
+html[data-theme="dark"] .dc-core .tk-ok {
+    color: #82eeaa
+}
+html[data-theme="dark"] .dc-core .tk-bad {
+    color: #ea7b7b
+}
+html[data-theme="dark"] .dc-core .tk-count--home {
+    background: #234169
+}
+html[data-theme="dark"] .dc-core .tk-count--away {
+    background: #6b3924
+}
+html[data-theme="dark"] .dc-core .tk-matrix__head {
+    color: #798fae
+}
+html[data-theme="dark"] .dc-core .tk-matrix__head--ok {
+    color: #82eeaa
+}
+html[data-theme="dark"] .dc-core .tk-matrix__head--bad {
+    color: #ea7b7b
+}
+html[data-theme="dark"] .dc-core .tk-auto__ring {
+    background: conic-gradient(var(--tk-ok) calc(var(--tk-left) * 360deg), #243346 0)
+}
+html[data-theme="dark"] .dc-core .tk-auto__ring span {
+    background: #161b26;
+    color: #a6b7df
+}
+html[data-theme="dark"] .dc-core .tk-logcard {
+    background: #161b26
+}
+html[data-theme="dark"] .dc-core .tk-log__pin {
+    color: #f79c76
 }
 html[data-theme="dark"] .dc-core .tk-squad__label {
     color: #798fae
@@ -676,19 +809,6 @@ html[data-theme="dark"] .dc-core .tk-in {
 }
 html[data-theme="dark"] .dc-core .tk-out {
     color: #ea7b7b
-}
-html[data-theme="dark"] .dc-core .tk-metric {
-    background: #161b26
-}
-html[data-theme="dark"] .dc-core .tk-metric--player {
-    background: #322e18
-}
-html[data-theme="dark"] .dc-core .tk-count--ok {
-    background: #20442c;
-    color: #93e7b3
-}
-html[data-theme="dark"] .dc-core .tk-metric__tag {
-    color: #f3ac81
 }
 html[data-theme="dark"] .dc-core .tk-log__item {
     background: #172330
@@ -711,40 +831,13 @@ html[data-theme="dark"] .dc-core .tk-choice {
 html[data-theme="dark"] .dc-core .tk-choice small {
     color: #798fae
 }
-html[data-theme="dark"] .dc-core .tk-choice--home {
-    color: #7ab0f8
-}
-html[data-theme="dark"] .dc-core .tk-choice--away {
-    color: #f79c76
-}
 html[data-theme="dark"] .dc-core .tk-choice--muted {
     color: #798fae
 }
 html[data-theme="dark"] .dc-core .tk-review__score strong {
     color: #f7e26e
 }
-html[data-theme="dark"] .dc-core .tk-tab {
-    background: #161b26
-}
-html[data-theme="dark"] .dc-core .tk-tab small {
-    color: #798fae
-}
-html[data-theme="dark"] .dc-core .tk-tab--away.is-active {
-    background: #362919
-}
 html[data-theme="dark"] .dc-core .tk-pitch__dir {
-    color: #798fae
-}
-html[data-theme="dark"] .dc-core .tk-positions {
-    background: #172330
-}
-html[data-theme="dark"] .dc-core .tk-positions__report {
-    background: #234169
-}
-html[data-theme="dark"] .dc-core .tk-positions__spells li {
-    background: #161b26
-}
-html[data-theme="dark"] .dc-core .tk-positions__source {
     color: #798fae
 }
 

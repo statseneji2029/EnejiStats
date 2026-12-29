@@ -3,8 +3,8 @@
     "file": "dashboards/content-manager/CataloguePicker-DQIT9UiL.css",
     "src": "_CataloguePicker-!~{009}~.js"
   },
-  "_CataloguePicker-CNmyLiE-.js": {
-    "file": "dashboards/content-manager/CataloguePicker-CNmyLiE-.js",
+  "_CataloguePicker-BvV8LCtY.js": {
+    "file": "dashboards/content-manager/CataloguePicker-BvV8LCtY.js",
     "name": "CataloguePicker",
     "imports": [
       "frontend-src/dashboards/content-manager/index.tsx"
@@ -13,15 +13,15 @@
       "dashboards/content-manager/CataloguePicker-DQIT9UiL.css"
     ]
   },
-  "_SubTabs-8qYxJoNk.js": {
-    "file": "dashboards/content-manager/SubTabs-8qYxJoNk.js",
+  "_SubTabs-CDCxo5A7.js": {
+    "file": "dashboards/content-manager/SubTabs-CDCxo5A7.js",
     "name": "SubTabs",
     "imports": [
       "frontend-src/dashboards/content-manager/index.tsx"
     ]
   },
   "frontend-src/dashboards/content-manager/index.tsx": {
-    "file": "dashboards/content-manager/content-manager-CVqwYiHq.js",
+    "file": "dashboards/content-manager/content-manager-BiIC3AZW.js",
     "name": "content-manager",
     "src": "frontend-src/dashboards/content-manager/index.tsx",
     "isEntry": true,
@@ -35,52 +35,52 @@
       "frontend-src/dashboards/content-manager/tabs/NotificationsTab.tsx"
     ],
     "css": [
-      "dashboards/content-manager/content-manager-DYxWPJKq.css"
+      "dashboards/content-manager/content-manager-Bw9JKtzX.css"
     ]
   },
   "frontend-src/dashboards/content-manager/tabs/AgreementsTab.tsx": {
-    "file": "dashboards/content-manager/AgreementsTab-BLa04c1s.js",
+    "file": "dashboards/content-manager/AgreementsTab-BXJ_E3yh.js",
     "name": "AgreementsTab",
     "src": "frontend-src/dashboards/content-manager/tabs/AgreementsTab.tsx",
     "isDynamicEntry": true,
     "imports": [
       "frontend-src/dashboards/content-manager/index.tsx",
-      "_SubTabs-8qYxJoNk.js"
+      "_SubTabs-CDCxo5A7.js"
     ]
   },
   "frontend-src/dashboards/content-manager/tabs/DiscoverTab.tsx": {
-    "file": "dashboards/content-manager/DiscoverTab-D9QRvxir.js",
+    "file": "dashboards/content-manager/DiscoverTab-DvgDveZA.js",
     "name": "DiscoverTab",
     "src": "frontend-src/dashboards/content-manager/tabs/DiscoverTab.tsx",
     "isDynamicEntry": true,
     "imports": [
       "frontend-src/dashboards/content-manager/index.tsx",
-      "_CataloguePicker-CNmyLiE-.js"
+      "_CataloguePicker-BvV8LCtY.js"
     ]
   },
   "frontend-src/dashboards/content-manager/tabs/MatchCentreTab.tsx": {
-    "file": "dashboards/content-manager/MatchCentreTab-DqAruuTx.js",
+    "file": "dashboards/content-manager/MatchCentreTab-Cs_1bJO7.js",
     "name": "MatchCentreTab",
     "src": "frontend-src/dashboards/content-manager/tabs/MatchCentreTab.tsx",
     "isDynamicEntry": true,
     "imports": [
       "frontend-src/dashboards/content-manager/index.tsx",
-      "_SubTabs-8qYxJoNk.js",
-      "_CataloguePicker-CNmyLiE-.js"
+      "_SubTabs-CDCxo5A7.js",
+      "_CataloguePicker-BvV8LCtY.js"
     ]
   },
   "frontend-src/dashboards/content-manager/tabs/NotificationsTab.tsx": {
-    "file": "dashboards/content-manager/NotificationsTab-DfzzJEcE.js",
+    "file": "dashboards/content-manager/NotificationsTab-DB0cJXps.js",
     "name": "NotificationsTab",
     "src": "frontend-src/dashboards/content-manager/tabs/NotificationsTab.tsx",
     "isDynamicEntry": true,
     "imports": [
       "frontend-src/dashboards/content-manager/index.tsx",
-      "_SubTabs-8qYxJoNk.js"
+      "_SubTabs-CDCxo5A7.js"
     ]
   },
   "frontend-src/dashboards/content-manager/tabs/OverviewTab.tsx": {
-    "file": "dashboards/content-manager/OverviewTab-CQ9hLkE0.js",
+    "file": "dashboards/content-manager/OverviewTab-BI7z1c8F.js",
     "name": "OverviewTab",
     "src": "frontend-src/dashboards/content-manager/tabs/OverviewTab.tsx",
     "isDynamicEntry": true,
@@ -89,7 +89,7 @@
     ]
   },
   "frontend-src/dashboards/content-manager/tabs/PortfolioTab.tsx": {
-    "file": "dashboards/content-manager/PortfolioTab-DujGjaLG.js",
+    "file": "dashboards/content-manager/PortfolioTab-CYKg8X4j.js",
     "name": "PortfolioTab",
     "src": "frontend-src/dashboards/content-manager/tabs/PortfolioTab.tsx",
     "isDynamicEntry": true,
@@ -98,7 +98,7 @@
     ]
   },
   "frontend-src/dashboards/content-manager/tabs/SocialTab.tsx": {
-    "file": "dashboards/content-manager/SocialTab-Da5JYPwy.js",
+    "file": "dashboards/content-manager/SocialTab-Bl3S5pcJ.js",
     "name": "SocialTab",
     "src": "frontend-src/dashboards/content-manager/tabs/SocialTab.tsx",
     "isDynamicEntry": true,

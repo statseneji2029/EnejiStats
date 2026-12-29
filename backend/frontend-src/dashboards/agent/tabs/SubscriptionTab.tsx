@@ -45,7 +45,7 @@ export default function SubscriptionTab({ active }: { active: boolean }) {
                     <dt class="kv-k">Started</dt><dd class="kv-v">{formatDate(subscription.startDate) || '—'}</dd>
                     <dt class="kv-k">{subscription.status === 'trial' ? 'Trial ends' : 'Renews / ends'}</dt>
                     <dd class="kv-v">{formatDate(subscription.endDate) || '—'}{days !== null ? (days >= 0 ? ` · ${days} day${days === 1 ? '' : 's'} left` : ' · ended') : ''}</dd>
-                    {subscription.endDate && days !== null && days >= 0 && days <= 14 ? <><dt class="kv-k">Time left</dt><dd class="kv-v"><Countdown to={planEnd(subscription.endDate)} label={subscription.status === 'trial' ? 'Trial ends in' : 'Ends in'} doneLabel="Ended" /></dd></> : null}
+                    {subscription.endDate && days !== null && days >= 0 && days <= 14 ? <><dt class="kv-k">Time left</dt><dd class="kv-v"><Countdown to={planEnd(subscription.endDate)} label={subscription.status === 'trial' ? 'Trial ends in' : 'Ends in'} doneLabel="Ended" title={subscription.status === 'trial' ? 'Your free trial' : 'Your plan'} detail="When this runs out, access to player reports and contact details stops. Renew before then to continue without a break." /></dd></> : null}
                     {subscription.grantNote ? <><dt class="kv-k">Note</dt><dd class="kv-v">{subscription.grantNote}</dd></> : null}
                   </dl>
                   {days !== null && days <= 7 ? <p class="ag-reason">{days < 0 ? 'Your access has ended. Renew to keep using discovery and proposals.' : 'Your access ends soon. Renew now to avoid interruption.'}</p> : null}

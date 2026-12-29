@@ -44,7 +44,9 @@ export const getShareCardMetrics = (posGroup, stats, playerCategory = 'professio
     addField('SAVES', 'saves');
     add('SAVE PERCENTAGE', d.savePercentage, d.shotsFaced > 0);
     add('SHOTS FACED', d.shotsFaced, d.shotsFaced > 0 || statFieldHasData(s, fieldByKey('shots_faced')));
-    addPassMetrics();
+    // A goalkeeper's passing is their distribution.
+    add('DISTRIBUTION', d.totalDistribution, d.totalDistribution > 0);
+    add('DISTRIBUTION ACCURACY', d.distributionCompletion, d.totalDistribution > 0);
     addField('CLEAN SHEETS', 'clean_sheets');
     addField('GOALS CONCEDED', 'goals_conceded');
     addField('PENALTY SAVES', 'penalty_saves');

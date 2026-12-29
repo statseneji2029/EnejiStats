@@ -55,7 +55,7 @@ export default function SubscriptionTab({ active }: { active: boolean }) {
                     <dt class="kv-k">Started</dt><dd class="kv-v">{formatDate(sub ? first(sub.started_at, sub.start_date, sub.created_at) : data.created_at) || '—'}</dd>
                     <dt class="kv-k">{sub ? 'Ends' : 'Trial ends'}</dt><dd class="kv-v">{formatDate(end) || '—'}{days !== null ? (days >= 0 ? ` · ${days} day${days === 1 ? '' : 's'} left` : ' · ended') : ''}</dd>
                   </dl>
-                  {endDate && days !== null && days >= 0 && days <= 14 ? <div class="countdown-row"><Countdown to={/T\d/.test(String(end)) ? endDate.getTime() : endDate.getTime() + 86399000} label={sub ? 'Ends in' : 'Trial ends in'} doneLabel="Ended" /></div> : null}
+                  {endDate && days !== null && days >= 0 && days <= 14 ? <div class="countdown-row"><Countdown to={/T\d/.test(String(end)) ? endDate.getTime() : endDate.getTime() + 86399000} label={sub ? 'Ends in' : 'Trial ends in'} doneLabel="Ended" title={sub ? 'Your plan' : 'Your free trial'} detail="When this runs out, access to player reports and contact details stops. Renew before then to continue without a break." /></div> : null}
                   {days !== null && days <= 7 ? <p class="sc-reason">{days < 0 ? 'Your access has ended. Subscribe to keep searching and reporting.' : 'Your access ends soon.'}</p> : null}
                   <button type="button" class="btn btn-primary" onClick={() => openWizard('SUBSCRIPTION')}><i class="fas fa-credit-card" aria-hidden="true"></i> {sub ? 'Extend subscription' : 'Subscribe'}</button>
                 </div>

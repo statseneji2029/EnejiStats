@@ -1788,7 +1788,7 @@ async def _dispatch_locked(col, match: dict, body: MatchDispatchBody, admin_id: 
                                       f"match-supervisor:{mid}:{sup['id']}:{assignment_id or 'roster'}")
     if dco_id:
         await _send_notification_once(dco_id, "dco", "New Match Assignment",
-                                      f"You have been assigned to track {fixture}.", "match_dco_assigned",
+                                      f"You have been assigned to track {fixture}. Accept or decline at least 2 hours before kickoff.", "match_dco_assigned",
                                       f"match-dco:{mid}:{dco_id}:{assignment_id}")
     await _write_match_audit(admin_id, "match_dispatched", mid,
          f"Dispatched match {mid} · dco={dco_id or '-'} · supervisor={sup['id'] if sup else '-'}"

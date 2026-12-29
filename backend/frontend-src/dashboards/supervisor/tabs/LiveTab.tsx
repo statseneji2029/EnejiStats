@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from 'preact/hooks';
 import { operationsApi } from '../api';
+import Countdown from '../components/Countdown';
 import EmptyState from '../components/EmptyState';
 import EnejiLoader from '../components/EnejiLoader';
 import { Avatar, Contacts, PresenceLabel, SectionHead, Stale, StatusChip, Tag } from '../components/Shared';
@@ -17,6 +18,38 @@ import type { CheckState, ControlCard } from '../types';
 type Filter = 'all' | 'attention' | 'live' | 'upcoming';
 const CHECK_ICON: Record<CheckState, string> = { pass: 'fa-circle-check', warn: 'fa-triangle-exclamation', fail: 'fa-circle-xmark', na: 'fa-circle-minus' };
 const CHECK_WORD: Record<CheckState, string> = { pass: 'OK', warn: 'Check', fail: 'Problem', na: 'Not due' };
+
+const MINUTE = 60_000, HOUR = 3_600_000;
+interface NextStep { at: number; label: string; doneLabel: string; title: string; detail: string; }
+/**
+ * What the officer has to do next on this match and by when — the same four steps the officer sees
+ * on their own assignment card (answer, arrive, kick-off, submit), one at a time.
+ */
+function nextStep(card: ControlCard, now: number): NextStep | null {
+  const kickoff = parse(card.match.kickoff)?.getTime();
+  if (!kickoff) return null;
+  const who = card.officer.name || 'The officer';
+  if (card.status === 'assigned') {
+    const answerBy = parse(card.respond_by)?.getTime() ?? kickoff - 2 * HOUR;
+    return { at: answerBy, label: 'Answer due in', doneLabel: 'Not answered in time', title: `${who} has not answered yet`,
+      detail: 'Assignments must be accepted or declined at least 2 hours before kick-off. If this runs out, withdraw the assignment and give it to another officer.' };
+  }
+  if (card.status !== 'accepted' && card.status !== 'in_progress' && card.status !== 'returned') return null;
+  const started = card.live?.status === 'live' || card.live?.status === 'half_time';
+  if (!started && now < kickoff - 30 * MINUTE && card.gps.state !== 'on_site') {
+    return { at: kickoff - 30 * MINUTE, label: 'Due at the venue in', doneLabel: 'Should be at the venue', title: `${who} should be at the venue`,
+      detail: 'Officers are expected at the ground with location on 30 minutes before kick-off, when tracking opens. Their arrival shows here once their phone reports from inside the venue area.' };
+  }
+  if (!started && now < kickoff) {
+    return { at: kickoff, label: 'Kick-off in', doneLabel: 'Kick-off time', title: 'Waiting for kick-off',
+      detail: `${card.gps.state === 'on_site' ? `${who} is at the venue. ` : ''}The tracker's match clock unlocks at the scheduled kick-off and cannot be started earlier.` };
+  }
+  if (now < kickoff + 5 * HOUR) {
+    return { at: kickoff + 5 * HOUR, label: card.status === 'returned' ? 'Corrections due in' : 'Stats due in', doneLabel: 'Tracking window closed', title: card.status === 'returned' ? 'Corrections must be resubmitted' : 'Statistics must be submitted',
+      detail: 'The tracking window closes 5 hours after kick-off. Nothing can be submitted for this match after that.' };
+  }
+  return null;
+}
 
 const isLive = (card: ControlCard) => card.live?.status === 'live' || card.live?.status === 'half_time';
 const needsAttention = (card: ControlCard) => card.checks.some((c) => c.state === 'fail' || c.state === 'warn');
@@ -40,6 +73,7 @@ function Card({ card, now, offset, radius }: { card: ControlCard; now: number; o
   const failing = card.checks.filter((c) => c.state === 'fail').length;
   const warning = card.checks.filter((c) => c.state === 'warn').length;
   const lastData = feed?.own ? feed.updated_at : card.draft?.updated_at ?? null;
+  const step = nextStep(card, now + offset);
 
   return (
     <article class={`card sv-live ${failing ? 'sv-live--fail' : warning ? 'sv-live--warn' : 'sv-live--ok'}`}>
@@ -65,6 +99,7 @@ function Card({ card, now, offset, radius }: { card: ControlCard; now: number; o
         <i class="fas fa-location-dot" aria-hidden="true"></i> {place(card.match.venue, card.match.venue_state, card.match.venue_country) || 'Venue not set'}
         {card.match.competition ? <span> · {card.match.competition}</span> : null}
       </div>
+      {step ? <div class="countdown-row sv-live__next"><Countdown key={step.label} to={step.at} label={step.label} doneLabel={step.doneLabel} title={step.title} detail={step.detail} /></div> : null}
       {feed && !feed.own ? <p class="info-note">The scoreboard above comes from another officer's tracker on this match.</p> : null}
 
       <ul class="sv-checks" aria-label="Integrity checks">

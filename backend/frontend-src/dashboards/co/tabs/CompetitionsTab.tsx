@@ -150,7 +150,7 @@ export default function CompetitionsTab({ active }: { active: boolean }) {
                     {item.canonicalId ? <span title="Catalogue ID: the same competition cannot be registered twice"><i class="fas fa-fingerprint" aria-hidden="true"></i> {item.canonicalId}</span> : null}
                     <span><i class="fas fa-calendar" aria-hidden="true"></i> {item.startDate ? `${formatDate(item.startDate)}${item.endDate && item.endDate !== item.startDate ? ` – ${formatDate(item.endDate)}` : ''}` : 'Dates not set'}</span>
                     {item.deadline ? <span><i class="fas fa-hourglass-end" aria-hidden="true"></i> Register by {formatDate(item.deadline)}</span> : null}
-                    {item.deadline && registrationEnd(item.deadline) > Date.now() ? <Countdown compact to={registrationEnd(item.deadline)} label="Registration closes in" doneLabel="Registration closed" /> : null}
+                    {item.deadline && registrationEnd(item.deadline) > Date.now() ? <Countdown compact to={registrationEnd(item.deadline)} label="Registration closes in" doneLabel="Registration closed" title="Competition registration" detail="Clubs can register for this competition until the deadline. Registration closes by itself when the time runs out." /> : null}
                     {place(item) ? <span><i class="fas fa-location-dot" aria-hidden="true"></i> {place(item)}</span> : null}
                     <span><i class="fas fa-money-bill-wave" aria-hidden="true"></i> {Number(item.registration_fee) ? naira(item.registration_fee) : 'Free entry'}</span>
                   </div>

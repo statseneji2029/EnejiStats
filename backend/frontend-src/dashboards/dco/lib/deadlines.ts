@@ -5,7 +5,8 @@
  */
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { DAY } from '../components/Countdown';
-import { kickoffOf } from './format';
+import { assignmentStage } from '../tabs/assignments/logic';
+import type { Assignment } from '../types';
 import type { Deadline } from '../components/DeadlineCenter';
 
 type Row = Record<string, any>;
@@ -24,43 +25,24 @@ function useMinute(): number {
 const fixtureOf = (row: Row): string => `${text(row.homeTeam) || 'Home'} vs ${text(row.awayTeam) || 'Away'}`;
 const subject = (row: Row): string => (row.kind === 'player' && text(row.playerName) ? `${text(row.playerName)}, ${fixtureOf(row)}` : fixtureOf(row));
 
-/** Assignments: answer before kick-off; tracking opens 30 minutes before and closes 5 hours after (tabs/assignments/logic.ts). */
-export function useDcoDeadlines(assignments: Row[], goTab: (tab: any, subTab?: string) => void): Deadline[] {
+/**
+ * One item per assignment: the stage the officer is at (respond, arrive, kick-off, submit — see
+ * tabs/assignments/logic.ts). The next stage appears only when the one before it is done or over.
+ */
+export function useDcoDeadlines(assignments: Assignment[], goTab: (tab: any, subTab?: string) => void, mountedIds: string[] = []): Deadline[] {
   const minute = useMinute();
+  const mounted = mountedIds.join(',');
   return useMemo(() => {
-    const now = Date.now();
     const out: Deadline[] = [];
     for (const row of assignments ?? []) {
-      // The same kick-off the tracking window uses (tabs/assignments/logic.ts).
-      const kickoff = row.matchTime ? kickoffOf(row.matchDate, row.matchTime)?.getTime() ?? null : null;
-      if (kickoff === null) continue;
-      const id = text(row.id) || `${fixtureOf(row)}:${kickoff}`;
-      if (row.status === 'assigned' && kickoff > now) {
-        out.push({
-          id: `assignment-answer:${id}:${kickoff}`, icon: 'fa-reply', at: kickoff,
-          title: `Answer this assignment: ${subject(row)}`,
-          detail: 'Accept or decline before kick-off. An unanswered assignment expires and the work goes to another officer.',
-          actionLabel: 'Open assignment', onOpen: () => goTab('assignments'),
-        });
-      } else if (row.status === 'accepted' || row.status === 'in_progress' || row.status === 'rejected') {
-        const opens = kickoff - 30 * 60000, closes = kickoff + 5 * 3600000;
-        if (now < opens && opens - now <= DAY) {
-          out.push({
-            id: `tracking-opens:${id}:${opens}`, icon: 'fa-play', at: opens,
-            title: `Tracking opens: ${subject(row)}`,
-            detail: 'Be at the venue with location switched on. Tracking opens 30 minutes before kick-off.',
-            actionLabel: 'Open assignment', onOpen: () => goTab('assignments'),
-          });
-        } else if (now >= opens && now < closes) {
-          out.push({
-            id: `tracking-closes:${id}:${closes}`, icon: 'fa-flag-checkered', at: closes,
-            title: `${row.status === 'rejected' ? 'Corrections due' : 'Submit the statistics'}: ${subject(row)}`,
-            detail: 'The tracking window closes 5 hours after kick-off. Statistics cannot be submitted after that.',
-            actionLabel: 'Open tracker', onOpen: () => goTab('tracker'),
-          });
-        }
-      }
+      const stage = assignmentStage(row, mountedIds.includes(row.id));
+      if (!stage || (stage.key !== 'respond' && stage.at - Date.now() > DAY)) continue;
+      out.push({
+        id: `assignment-${stage.key}:${text(row.id) || fixtureOf(row)}:${stage.at}`, icon: stage.icon, at: stage.at,
+        title: `${stage.title}: ${subject(row)}`, detail: stage.detail,
+        actionLabel: stage.tab === 'tracker' ? 'Open tracker' : 'Open assignment', onOpen: () => goTab(stage.tab),
+      });
     }
     return out;
-  }, [assignments, goTab, minute]);
+  }, [assignments, goTab, minute, mounted]);
 }

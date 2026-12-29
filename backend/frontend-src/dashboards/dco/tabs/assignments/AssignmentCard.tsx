@@ -1,8 +1,8 @@
 /** One assignment: who or what to track, the match, the venue and the request behind it. */
 import type { ComponentChildren } from 'preact';
-import { formatDate, formatDateTime, formatTime, kickoffOf } from '../../lib/format';
+import { formatDate, formatDateTime, formatTime } from '../../lib/format';
 import type { Assignment } from '../../types';
-import { STATUS_LABEL, STATUS_TONE, assignmentTitle, isTrackable, trackingWindow } from './logic';
+import { STATUS_LABEL, STATUS_TONE, assignmentStage, assignmentTitle, canCheckIn, isTrackable, trackingWindow } from './logic';
 import Countdown from '../../components/Countdown';
 
 export interface AssignmentCardProps {
@@ -16,21 +16,27 @@ export interface AssignmentCardProps {
   onDecline: () => void;
   onTrack: () => void;
   onLineups: () => void;
+  /** True while this assignment is mounted on the tracker. */
+  mounted: boolean;
+  /** Confirms arrival at the venue from the phone's location. */
+  onCheckIn: () => void;
+  checkingIn: boolean;
 }
 
 const Field = ({ label, value, mono }: { label: string; value: ComponentChildren; mono?: boolean }) => (
   <div class="dc-field"><dt>{label}</dt><dd class={`${value ? '' : 'is-empty'} ${mono ? 'dc-mono' : ''}`.trim()}>{value || '—'}</dd></div>
 );
 
-export default function AssignmentCard({ assignment: a, busy, selectable, selected, onSelect, onAccept, onDecline, onTrack, onLineups }: AssignmentCardProps) {
+export default function AssignmentCard({ assignment: a, busy, selectable, selected, onSelect, onAccept, onDecline, onTrack, onLineups, mounted, onCheckIn, checkingIn }: AssignmentCardProps) {
   const club = a.kind === 'club';
   const window_ = trackingWindow(a);
   const trackable = isTrackable(a);
   const scored = a.homeScore !== null && a.awayScore !== null;
   const titleId = `dc-asg-${a.id}`;
-  // The same kick-off the tracking window uses (logic.ts), so the countdown and the Track button always agree.
-  const kickoff = a.matchTime ? kickoffOf(a.matchDate, a.matchTime)?.getTime() ?? null : null;
-  const nowMs = Date.now();
+  // One countdown at a time: the step the officer is at (respond → arrive → kick-off → submit, see logic.ts).
+  const stage = assignmentStage(a, mounted);
+  const steps: [string, string][] = [['respond', 'Respond'], ['arrive', 'Arrive'], ['kickoff', 'Kick-off'], ['submit', 'Submit']];
+  const stageIndex = stage ? steps.findIndex(([key]) => key === stage.key) : -1;
   return (
     <article class={`dc-asg dc-asg--${a.kind} dc-asg--${a.status}${selected ? ' is-selected' : ''}`} aria-labelledby={titleId}>
       <header class="dc-asg__head">
@@ -42,11 +48,13 @@ export default function AssignmentCard({ assignment: a, busy, selectable, select
         </div>
         {a.referenceId ? <span class="dc-asg__ref">REF <strong>{a.referenceId}</strong></span> : null}
       </header>
-      {kickoff !== null && (a.status === 'assigned' || trackable) ? (
+      {stage ? (
         <div class="countdown-row dc-asg__timer">
-          {a.status === 'assigned' && kickoff > nowMs ? <><Countdown to={kickoff} label="Answer within" doneLabel="Kick-off reached" /><span class="countdown-row__note">Accept or decline before kick-off, or the assignment expires.</span></> : null}
-          {trackable && nowMs < kickoff - 30 * 60000 ? <Countdown to={kickoff - 30 * 60000} label="Tracking opens in" doneLabel="Tracking is open" /> : null}
-          {trackable && nowMs >= kickoff - 30 * 60000 && nowMs < kickoff + 5 * 3600000 ? <><Countdown to={kickoff + 5 * 3600000} label="Submit within" doneLabel="Tracking window closed" /><span class="countdown-row__note">The tracking window closes 5 hours after kick-off.</span></> : null}
+          <Countdown key={stage.key} to={stage.at} label={stage.label} doneLabel={stage.doneLabel} title={stage.title} detail={stage.detail} />
+          <ol class="dc-steps" aria-label="Where this assignment is">
+            {steps.map(([key, text], index) => <li key={key} class={index < stageIndex ? 'is-done' : index === stageIndex ? 'is-now' : ''} aria-current={index === stageIndex ? 'step' : undefined}>{text}</li>)}
+          </ol>
+          {a.atVenue && stage.key !== 'submit' ? <span class="dc-chip dc-chip--ok"><i class="fas fa-location-dot" aria-hidden="true"></i> At the venue</span> : null}
         </div>
       ) : null}
 
@@ -147,12 +155,13 @@ export default function AssignmentCard({ assignment: a, busy, selectable, select
             ) : null}
             <button type="button" class="btn btn-primary btn-sm" disabled={!window_.open} onClick={onTrack}><i class="fas fa-play" aria-hidden="true"></i> {club ? 'Open match tracker' : a.status === 'rejected' ? 'Track again' : 'Track player'}</button>
             {a.matchId ? <button type="button" class="btn btn-outline btn-sm" onClick={onLineups}><i class="fas fa-people-group" aria-hidden="true"></i> Matchday lineups</button> : null}
+            {canCheckIn(a) ? <button type="button" class="btn btn-outline btn-sm" disabled={checkingIn} onClick={onCheckIn}><i class={`fas ${checkingIn ? 'fa-spinner fa-spin' : 'fa-location-crosshairs'}`} aria-hidden="true"></i> Check in at venue</button> : null}
             {!window_.open ? <span class="dc-asg__hint"><i class="fas fa-clock" aria-hidden="true"></i> {window_.message}</span> : null}
           </>
         ) : null}
         {a.status === 'pending_approval' ? <span class="dc-asg__hint"><i class="fas fa-hourglass-half" aria-hidden="true"></i> Submitted — waiting for the supervisor's approval.</span> : null}
         {a.status === 'completed' ? <span class="dc-asg__hint dc-asg__hint--ok"><i class="fas fa-circle-check" aria-hidden="true"></i> Completed{a.completedAt ? ` on ${formatDate(a.completedAt)}` : ''}.</span> : null}
-        {a.status === 'expired' ? <span class="dc-asg__hint"><i class="fas fa-calendar-xmark" aria-hidden="true"></i> The match day has passed without a submission.</span> : null}
+        {a.status === 'expired' ? <span class="dc-asg__hint"><i class="fas fa-calendar-xmark" aria-hidden="true"></i> {a.rawStatus === 'assigned' || a.rawStatus === 'pending' ? 'This assignment was not answered in time (2 hours before kick-off) and can no longer be accepted.' : 'The match day has passed without a submission.'}</span> : null}
         {a.matchId && (a.status === 'completed' || a.status === 'pending_approval') && club ? <a class="btn btn-outline btn-sm" href={`/matches/${encodeURIComponent(a.matchId)}`} target="_blank" rel="noopener"><i class="fas fa-file-lines" aria-hidden="true"></i> Match report</a> : null}
       </footer>
     </article>

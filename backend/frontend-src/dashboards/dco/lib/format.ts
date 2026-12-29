@@ -1,4 +1,5 @@
 /** Formatting helpers for the DCO dashboard. Timestamps arrive in UTC and are shown in local time. */
+import { kickoffInstant } from '../components/Countdown';
 import type { Dict } from '../types';
 
 export const text = (value: unknown): string => {
@@ -33,13 +34,16 @@ export const timeAgo = (value: unknown): string => {
   if (seconds < 86400) return `${Math.floor(seconds / 3600)} h ago`;
   return formatDate(value);
 };
-/** Kickoff as a local Date (match dates and times are entered in the venue's local time). */
-export const kickoffOf = (date: string, time: string): Date | null => {
+/**
+ * Kickoff as a Date. Match dates and times are the local time of the match (West Africa Time unless the
+ * record names another timezone) — the same reading the server uses, whatever timezone this phone is in.
+ */
+export const kickoffOf = (date: string, time: string, timezone?: string): Date | null => {
   const day = /^(\d{4}-\d{2}-\d{2})/.exec(text(date))?.[1];
   const clock = /^(\d{1,2}):(\d{2})/.exec(text(time));
   if (!day) return null;
-  const value = new Date(`${day}T${clock ? `${clock[1].padStart(2, '0')}:${clock[2]}` : '00:00'}:00`);
-  return Number.isFinite(value.getTime()) ? value : null;
+  const instant = kickoffInstant(day, clock ? `${clock[1].padStart(2, '0')}:${clock[2]}` : '00:00', timezone);
+  return instant === null ? null : new Date(instant);
 };
 export const naira = (value: unknown): string => {
   const amount = Number(value);

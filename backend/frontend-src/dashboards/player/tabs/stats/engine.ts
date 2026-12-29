@@ -101,11 +101,12 @@ export const getDerivedMetricData = (stats) => {
   const hasPassParts = hasStat(s, ['successful_short_passes','completed_short_passes','short_passes_completed','unsuccessful_short_passes','failed_short_passes','short_passes_failed','successful_long_passes','completed_long_passes','long_passes_completed','unsuccessful_long_passes','failed_long_passes','long_passes_failed']);
   const totalShortPasses = shortCompleted + shortFailed;
   const totalLongPasses = longCompleted + longFailed;
+  // The attempts counter includes through balls, which are neither short nor long; the larger figure is the true total.
   const totalPasses = hasPassParts
-    ? totalShortPasses + totalLongPasses
+    ? Math.max(totalShortPasses + totalLongPasses, readStat(s, ['passes_attempted','total_passes_attempted','pass_attempts']))
     : readStat(s, ['passes_attempted','total_passes_attempted','pass_attempts','passes','total_passes']);
   const completedPasses = hasPassParts
-    ? shortCompleted + longCompleted
+    ? Math.max(shortCompleted + longCompleted, readStat(s, ['passes_completed','completed_passes','successful_passes']))
     : readStat(s, ['passes_completed','completed_passes','successful_passes']);
   const totalDistribution = distributionCompleted + distributionFailed;
   const totalShots = readStat(s, ['shots_on_target']) + readStat(s, ['shots_off_target']) || readStat(s, ['shots','total_shots']);
@@ -162,12 +163,11 @@ export const getDerivedMetrics = (posGroup, stats, perfScore) => {
   const add = (k, v, available = true) => { if (available) metrics.push({ k, v }); };
   add('Performance Score', `${formatScore(perfScore)}/10`, perfScore !== null && perfScore !== undefined && perfScore !== '');
   if (posGroup === 'Goalkeeper') {
-    add('Total Short Passes', d.totalShortPasses, hasStat(stats, ['successful_short_passes','unsuccessful_short_passes']));
-    add('Total Long Passes', d.totalLongPasses, hasStat(stats, ['successful_long_passes','unsuccessful_long_passes']));
-    add('Total Distribution', d.totalDistribution || d.totalPasses, hasStat(stats, ['successful_distributions','unsuccessful_distributions']) || d.totalPasses > 0);
+    // Distribution is the goalkeeper's passing: short passes, long passes and restarts together.
+    add('Total Distribution', d.totalDistribution, d.totalDistribution > 0);
+    add('Successful Distribution', d.distributionCompleted, d.totalDistribution > 0);
+    add('Unsuccessful Distribution', d.distributionFailed, d.totalDistribution > 0);
     add('Distribution Completion', d.distributionCompletion, d.totalDistribution > 0);
-    add('Total Passes', d.totalPasses, d.totalPasses > 0);
-    add('Pass Completion Rate', d.passCompletion, d.totalPasses > 0);
     add('Shots Faced', d.shotsFaced, d.shotsFaced > 0);
     add('Save Percentage', d.savePercentage, d.shotsFaced > 0);
     add('Tackle Success', d.tackleSuccess, d.tacklesWon + d.tacklesLost > 0);
@@ -207,7 +207,7 @@ export const getDerivedMetrics = (posGroup, stats, perfScore) => {
 export const getPosSpecificProfileStats = (posGroup, seasonStats, summaryStats, playerCategory = 'professional') => {
   const mergedStats = { ...(summaryStats || {}), ...(seasonStats || {}) };
   const preferredKeys = posGroup === 'Goalkeeper'
-    ? ['saves','shots_faced','claims','punches','distribution','passes','interceptions','clearances']
+    ? ['saves','shots_faced','claims','punches','distribution','interceptions','clearances']
     : posGroup === 'Defender'
       ? ['tackles','duels','interceptions','clearances','recoveries','blocks','passes','aerial_duels_won']
       : posGroup === 'Midfielder'
@@ -338,10 +338,10 @@ export const OUTFIELD_STAT_SCHEMA = [
   ATTACK_CATEGORY, TEAM_PLAY_CATEGORY, DEFENCE_CATEGORY, DISCIPLINE_CATEGORY, ADVANCED_CATEGORY
 ];
 export const GOALKEEPER_STAT_SCHEMA = [
-  GOALKEEPING_CATEGORY, TEAM_PLAY_CATEGORY, DEFENCE_CATEGORY, ATTACK_CATEGORY, DISCIPLINE_CATEGORY, ADVANCED_CATEGORY
+  GOALKEEPING_CATEGORY, DEFENCE_CATEGORY, ATTACK_CATEGORY, DISCIPLINE_CATEGORY, ADVANCED_CATEGORY
 ];
 export const POSITION_CATEGORY_ORDER = {
-  Goalkeeper: ['goalkeeping','teamPlay','defence','attack','discipline','advanced'],
+  Goalkeeper: ['goalkeeping','defence','attack','discipline','advanced'],
   Defender: ['defence','teamPlay','attack','discipline','advanced'],
   Midfielder: ['teamPlay','attack','defence','discipline','advanced'],
   Attacker: ['attack','teamPlay','defence','discipline','advanced'],
@@ -388,8 +388,9 @@ export const TRACKER_STATS_SECTIONS = [
   ]}
 ];
 export const TRACKER_GOALKEEPER_ONLY = new Set(['saves','shots_faced','claims','punches','distribution']);
+// A goalkeeper has no Passes field: every pass they play (short, long or a restart) is counted under Distribution.
 export const TRACKER_GOALKEEPER_AVAILABLE = new Set([
-  'passes','dribbles','duels','interceptions','clearances','fouls_won','fouls_committed'
+  'dribbles','duels','interceptions','clearances','fouls_won','fouls_committed'
 ]);
 export const TRACKER_OUTFIELD_METRICS = new Set(
   TRACKER_STATS_SECTIONS.flatMap(section => section.metrics)
@@ -414,12 +415,14 @@ export const getTrackerMetricValue = (stats, metricKey) => {
   const sum = (...keys) => keys.reduce((total, key) => total + value(key), 0);
   switch (metricKey) {
     case 'shots': return value('shots') || sum('shots_on_target','shots_off_target','shots_blocked');
-    case 'passes': return value('passes') || value('passes_attempted') ||
-      sum('successful_short_passes','unsuccessful_short_passes','successful_long_passes','unsuccessful_long_passes');
+    // Every pass is one attempt: the attempts counter (it includes through balls) or the short and long passes, never both.
+    case 'passes': return value('passes') || Math.max(value('passes_attempted'),
+      sum('successful_short_passes','unsuccessful_short_passes','successful_long_passes','unsuccessful_long_passes'));
     case 'crosses': return value('crosses') || sum('successful_crosses','unsuccessful_crosses');
     case 'dribbles': return value('dribbles') || sum('successful_dribbles','unsuccessful_dribbles');
     case 'tackles': return value('tackles') || sum('tackles_won','tackles_lost');
-    case 'duels': return value('duels') || sum('duels_won','duels_lost','aerial_duels_won','aerial_duels_lost');
+    // Aerial duels are already inside the won and lost totals.
+    case 'duels': return value('duels') || Math.max(sum('duels_won','duels_lost'), sum('aerial_duels_won','aerial_duels_lost'));
     case 'cards': return value('cards') || sum('yellow_cards','red_cards');
     case 'substitutions': return value('substitutions','substitution');
     case 'big_chances': return value('big_chances') || sum('big_chances_created','big_chances_missed');

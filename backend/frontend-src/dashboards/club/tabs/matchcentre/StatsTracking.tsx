@@ -139,9 +139,9 @@ export const WindowCountdown = ({ m }) => {
   const ko = Date.parse(m?.kickoff_at);
   if (!Number.isFinite(ko)) return null;
   const h = (ko - Date.now()) / 36e5;
-  if (h > STATS_MAX_H) return <Countdown to={ko - STATS_MAX_H * 36e5} label="Request window opens in" doneLabel="Request window open" />;
-  if (h >= STATS_MIN_H) return <Countdown to={ko - STATS_MIN_H * 36e5} label="Request window closes in" doneLabel="Request window closed" />;
-  return h > 0 ? <Countdown to={ko} label="Kick-off in" doneLabel="Kick-off reached" /> : null;
+  if (h > STATS_MAX_H) return <Countdown to={ko - STATS_MAX_H * 36e5} label="Request window opens in" doneLabel="Request window open" title="The request window" detail="Stats tracking can only be requested inside the request window before kick-off. The form unlocks by itself when the window opens." />;
+  if (h >= STATS_MIN_H) return <Countdown to={ko - STATS_MIN_H * 36e5} label="Request window closes in" doneLabel="Request window closed" title="The request window" detail="After this the request window closes: an officer has to be assigned and answer before kick-off, so tracking can no longer be requested for this match." />;
+  return h > 0 ? <Countdown to={ko} label="Kick-off in" doneLabel="Kick-off reached" title="Kick-off" detail="The request window has closed. The matchday lineup can still be changed until kick-off." /> : null;
 };
 export const matchLabel = (m) => `${m.match_date} ${m.match_time} · ${m.home_team} vs ${m.away_team} · ${m.players.length} selected`;
 export const openPlayers = (m) => m.players.filter((p) => !p.requested).map((p) => p.player_id);

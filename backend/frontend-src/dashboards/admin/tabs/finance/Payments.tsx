@@ -82,7 +82,7 @@ function PaymentCard({ payment, onAction, onReceipt, busy }: { payment: PaymentI
             <span class="receipt__file"><i class="fas fa-hourglass-half" aria-hidden="true"></i></span>
             <span class="receipt__text">
               <strong>{stage === 'expired' ? (gateway ? 'The checkout was not completed' : 'No receipt was uploaded') : stage === 'approved' ? (gateway ? 'Confirmed by the payment gateway' : 'Confirmed without a receipt') : gateway ? 'Waiting for the customer to finish the checkout' : 'Waiting for the customer’s receipt'}</strong>
-              {stage === 'awaiting_receipt' && clearsAt ? <Countdown compact to={clearsAt} label="Removed automatically in" doneLabel="Being removed" /> : null}
+              {stage === 'awaiting_receipt' && clearsAt ? <Countdown compact to={clearsAt} label="Removed automatically in" doneLabel="Being removed" title="Waiting for a receipt" detail="A payment that is still waiting for its receipt is removed by itself when this time runs out. Nothing is charged for it." /> : null}
               <small>{stage === 'awaiting_receipt' && expiresIn !== null ? 'The customer can still continue or cancel it. If nothing happens it is removed from this register automatically.' : stage === 'expired' ? 'Abandoned — it is removed on the next clean-up pass.' : 'Actions appear here once a receipt is uploaded'}</small>
             </span>
           </div>

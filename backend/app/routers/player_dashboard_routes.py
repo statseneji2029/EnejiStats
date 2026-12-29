@@ -842,10 +842,32 @@ _DASHBOARD_TRACKER_METRICS_BY_SECTION = {
 _DASHBOARD_GOALKEEPER_ONLY_METRICS = {
     "saves", "shots_faced", "claims", "punches", "distribution",
 }
+# A goalkeeper has no Passes metric: every pass they play (short, long or a restart) is a Distribution.
 _DASHBOARD_GOALKEEPER_AVAILABLE_METRICS = {
-    "passes", "dribbles", "duels", "interceptions", "clearances",
+    "dribbles", "duels", "interceptions", "clearances",
     "fouls_won", "fouls_committed",
 }
+_DASHBOARD_PASS_FIELDS = (
+    "successful_short_passes", "unsuccessful_short_passes",
+    "successful_long_passes", "unsuccessful_long_passes",
+)
+
+
+def _dashboard_goalkeeper_events(events: List[Dict[str, Any]], position: str) -> List[Dict[str, Any]]:
+    """Passes recorded for a goalkeeper (by trackers that still offered a Passes button to them) read as
+    distributions, so the Distribution field counts every passing action and nothing is shown twice."""
+    folded: List[Dict[str, Any]] = []
+    for event in events or []:
+        if isinstance(event, dict) and _is_goalkeeper_position(event.get("position") or position):
+            metric = _dashboard_metric_alias(
+                event.get("metric") or event.get("metric_key") or event.get("event_type"))
+            if metric == "passes":
+                kind = "long" if "long" in str(
+                    event.get("value_type") or event.get("valueType") or "").lower() else "short"
+                event = {**event, "metric": "distribution", "event_type": "distribution",
+                         "value_type": kind, "sub_key": f"distribution_{kind}", "derived_contributions": {}}
+        folded.append(event)
+    return folded
 
 
 def _dashboard_normalize_category(value: Any) -> str:
@@ -953,12 +975,12 @@ def _dashboard_metric_value(stats: Dict[str, Any], metric: str) -> int | float:
         "shots": lambda: value("shots") or total(
             "shots_on_target", "shots_off_target", "shots_blocked"
         ),
-        "passes": lambda: value("passes") or value("passes_attempted") or total(
+        "passes": lambda: value("passes") or max(value("passes_attempted"), total(
             "successful_short_passes",
             "unsuccessful_short_passes",
             "successful_long_passes",
             "unsuccessful_long_passes",
-        ),
+        )),
         "crosses": lambda: value("crosses") or total(
             "successful_crosses", "unsuccessful_crosses"
         ),
@@ -966,8 +988,8 @@ def _dashboard_metric_value(stats: Dict[str, Any], metric: str) -> int | float:
             "successful_dribbles", "unsuccessful_dribbles"
         ),
         "tackles": lambda: value("tackles") or total("tackles_won", "tackles_lost"),
-        "duels": lambda: value("duels") or total(
-            "duels_won", "duels_lost", "aerial_duels_won", "aerial_duels_lost"
+        "duels": lambda: value("duels") or max(
+            total("duels_won", "duels_lost"), total("aerial_duels_won", "aerial_duels_lost")
         ),
         "cards": lambda: value("cards") or total("yellow_cards", "red_cards"),
         "substitutions": lambda: value("substitutions") or value("substitution"),
@@ -1029,7 +1051,8 @@ def _stats_from_normalized_events(
     for field in _DASHBOARD_OUTFIELD_STAT_FIELDS + _DASHBOARD_GOALKEEPER_STAT_FIELDS:
         stats.setdefault(field, 0)
 
-    for event in events:
+    def count_directly(event: Dict[str, Any], stats: Dict[str, Any]) -> None:
+        """Add what one event counts by itself (its metric, result and type) to ``stats``."""
         metric = _dashboard_projection_metric(
             event.get("metric") or event.get("metric_key") or event.get("event_type")
         )
@@ -1045,13 +1068,15 @@ def _stats_from_normalized_events(
             }.get(value_type, "shot_goals")
             stats[field] += 1
             stats["goals"] += 1
-            continue
+            return
 
         if metric == "shots":
-            value_type = str(
-                event.get("value_type") or event.get("sub_key") or ""
-            ).lower()
-            if "on_target" in value_type or value_type in {"on", "target"}:
+            # The result of a shot is its outcome (on target, off target, blocked, woodwork); the type
+            # only says how it was taken. Older trackers put the result in the type itself.
+            value_type = " ".join(str(event.get(key) or "") for key in ("outcome_detail", "value_type", "sub_key")).lower()
+            if "off_target" in value_type or "woodwork" in value_type:
+                target = "shots_off_target"
+            elif "on_target" in value_type or value_type.strip() in {"on", "target"}:
                 target = "shots_on_target"
             elif "blocked" in value_type:
                 target = "shots_blocked"
@@ -1061,7 +1086,21 @@ def _stats_from_normalized_events(
                 stats[target] += 1
             if "shots" in stats:
                 stats["shots"] += 1
-            continue
+            return
+
+        if metric == "duels":
+            # Every duel is won or lost; only an aerial duel also feeds the aerial counters. Records
+            # made before the tracker had duel types carry no type and were all aerial.
+            value_type = str(event.get("value_type") or "").lower()
+            lost = str(event.get("outcome") or "success").lower() == "failure"
+            overall = "duels_lost" if lost else "duels_won"
+            if overall in stats:
+                stats[overall] += 1
+            if "aerial" in value_type or value_type in {"", "success", "fail", "won", "lost"}:
+                aerial = "aerial_duels_lost" if lost else "aerial_duels_won"
+                if aerial in stats:
+                    stats[aerial] += 1
+            return
 
         if metric in _DASHBOARD_PAIR_EVENT_FIELDS:
             # The mounted tracker sends subtype-aware values such as
@@ -1095,12 +1134,12 @@ def _stats_from_normalized_events(
                     stats["passes_attempted"] += 1
                 if outcome != "failure" and "passes_completed" in stats:
                     stats["passes_completed"] += 1
-            continue
+            return
 
         field = _DASHBOARD_SINGLE_EVENT_FIELDS.get(metric)
         if field in stats:
             stats[field] += 1
-            continue
+            return
 
         # Extended mounted-player widget metrics.  Atomic event rows retain
         # the original subtype; these aggregates make them available to the
@@ -1112,7 +1151,7 @@ def _stats_from_normalized_events(
                 stats[target] += 1
             if "cards" in stats:
                 stats["cards"] += 1
-            continue
+            return
 
         if metric == "pressure_actions":
             stats["pressure_actions"] += 1
@@ -1124,7 +1163,7 @@ def _stats_from_normalized_events(
             )
             if target in stats:
                 stats[target] += 1
-            continue
+            return
 
         extended_fields = {
             "keyPasses": "key_passes",
@@ -1175,14 +1214,14 @@ def _stats_from_normalized_events(
         target = extended_fields.get(metric)
         if target in stats:
             stats[target] += 1
-            continue
+            return
 
         if metric in {"bigChances", "big_chances"}:
             value_type = str(event.get("value_type") or "").lower()
             target = "big_chances_missed" if "miss" in value_type else "big_chances_created"
             if target in stats:
                 stats[target] += 1
-            continue
+            return
 
         if metric == "foulsCommitted" and "fouls_given" in stats:
             stats["fouls_given"] += 1
@@ -1194,12 +1233,19 @@ def _stats_from_normalized_events(
         "advanced_penalty_area": "penalty_area_entries",
     }
     for event in events:
+        # What the event counts by itself, kept apart so its own "derived contributions" (the counters
+        # the tracker says the action also feeds) can never add to the same counter a second time.
+        counted = dict.fromkeys(stats, 0)
+        count_directly(event, counted)
+        for field, amount in counted.items():
+            if amount:
+                stats[field] += amount
         contributions = event.get("derived_contributions")
         if not isinstance(contributions, dict):
             continue
         for contribution, amount in contributions.items():
             target = contribution_aliases.get(contribution, contribution)
-            if target in stats:
+            if target in stats and not counted.get(target):
                 stats[target] += _dashboard_numeric(amount)
 
     return stats
@@ -1223,6 +1269,9 @@ def _dashboard_display_key(value: Any) -> str:
     return re.sub(r"\s+", " ", text.replace("_", " ").replace("-", " ")).strip().title()
 
 
+_DASHBOARD_NAMED_OUTCOMES = {"on_target", "off_target", "blocked", "woodwork", "saved", "goal", "foul"}
+
+
 def _dashboard_metric_breakdown(events: List[Dict[str, Any]], position: str = "", category: Any = "") -> Dict[str, Dict[str, Any]]:
     """Preserve the complete tracker button -> outcome -> subbutton hierarchy."""
     allowed = _dashboard_allowed_metric_keys(position, category)
@@ -1239,7 +1288,10 @@ def _dashboard_metric_breakdown(events: List[Dict[str, Any]], position: str = ""
         outcome = _dashboard_normalize_outcome(outcome_raw)
         if outcome == "success": row["success"] += 1
         elif outcome == "failure": row["failure"] += 1
-        outcome_key = str(outcome_raw or outcome or "recorded").strip().lower() or "recorded"
+        # Results that say more than "successful / unsuccessful" keep their own name on the card.
+        detail = str(event.get("outcome_detail") or "").strip().lower()
+        outcome_key = (detail if detail in _DASHBOARD_NAMED_OUTCOMES
+                       else str(outcome_raw or outcome or "recorded").strip().lower() or "recorded")
         out = row["outcomes"].setdefault(outcome_key, {"key": outcome_key, "label": _dashboard_display_key(outcome_key), "count": 0})
         out["count"] += 1
         value_type = str(event.get("value_type") or event.get("valueType") or "").strip()
@@ -1426,24 +1478,35 @@ def _dashboard_stats_for_position(
         if not stats.get(field):
             stats[field] = sum(_dashboard_numeric(stats.get(key, 0)) for key in components)
 
-    set_from_components(
-        "passes",
-        "passes_attempted",
-        "successful_short_passes",
-        "unsuccessful_short_passes",
-        "successful_long_passes",
-        "unsuccessful_long_passes",
-    )
+    if _is_goalkeeper_position(position):
+        # A goalkeeper's passing is their distribution: pass counts kept by older records are moved
+        # into the distribution totals, and the separate passing fields stay empty.
+        completed = sum(_dashboard_numeric(stats.get(key, 0)) for key in _DASHBOARD_PASS_FIELDS[0::2])
+        failed = sum(_dashboard_numeric(stats.get(key, 0)) for key in _DASHBOARD_PASS_FIELDS[1::2])
+        if completed or failed:
+            stats["successful_distributions"] = _dashboard_numeric(stats.get("successful_distributions", 0)) + completed
+            stats["unsuccessful_distributions"] = _dashboard_numeric(stats.get("unsuccessful_distributions", 0)) + failed
+            stats["distribution"] = stats["successful_distributions"] + stats["unsuccessful_distributions"]
+        for key in (*_DASHBOARD_PASS_FIELDS, "passes", "passes_attempted", "passes_completed"):
+            if key in stats:
+                stats[key] = 0
+
+    # Every pass is one attempt: the attempts counter when the tracker kept one (it includes through
+    # balls), otherwise the short and long passes added up. Never both.
+    if not stats.get("passes"):
+        stats["passes"] = max(
+            _dashboard_numeric(stats.get("passes_attempted", 0)),
+            sum(_dashboard_numeric(stats.get(key, 0)) for key in _DASHBOARD_PASS_FIELDS),
+        )
     set_from_components("dribbles", "successful_dribbles", "unsuccessful_dribbles")
     set_from_components("crosses", "successful_crosses", "unsuccessful_crosses")
     set_from_components("tackles", "tackles_won", "tackles_lost")
-    set_from_components(
-        "duels",
-        "duels_won",
-        "duels_lost",
-        "aerial_duels_won",
-        "aerial_duels_lost",
-    )
+    # Aerial duels are duels too, so they are inside the won/lost totals, not on top of them.
+    if not stats.get("duels"):
+        stats["duels"] = max(
+            sum(_dashboard_numeric(stats.get(key, 0)) for key in ("duels_won", "duels_lost")),
+            sum(_dashboard_numeric(stats.get(key, 0)) for key in ("aerial_duels_won", "aerial_duels_lost")),
+        )
     set_from_components("cards", "yellow_cards", "red_cards")
     set_from_components("big_chances", "big_chances_created", "big_chances_missed")
     set_from_components("substitutions", "substitution")
@@ -1701,6 +1764,7 @@ def _dashboard_match_record(
     match = submission.get("match") or {}
     match_details = match.get("details") if isinstance(match.get("details"), dict) else {}
     position = player.get("position", "")
+    events = _dashboard_goalkeeper_events(events, position)
     stats = _dashboard_stats_for_position(
         _stats_from_normalized_events(events, position),
         position,

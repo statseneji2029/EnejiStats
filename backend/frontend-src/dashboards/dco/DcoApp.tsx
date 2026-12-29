@@ -231,7 +231,7 @@ export default function DcoApp() {
     addToast(fresh.length > 1 ? `${fresh.length} new notifications. Latest: ${label}` : label, 'info', 7000);
   }, [status, data.notifications, addToast]);
 
-  const deadlines = useDcoDeadlines(data.assignments, goTab);
+  const deadlines = useDcoDeadlines(data.assignments, goTab, session?.assignmentIds);
 
   const context = useMemo<DcoContextValue | null>(() => (auth.uid ? {
     ...store, uid: auth.uid, toast: addToast, goTab, requestedSubTab, session, openTracker, closeTracker, setTrackerBusy, logout: () => { void logout(); },

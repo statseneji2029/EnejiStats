@@ -2560,6 +2560,24 @@ def _status_for_officer(status: Any, row: dict) -> str:
     return str(status or "assigned")
 
 
+def _row_timing(assignment: dict, request_snapshot: dict, assignment_snapshot: dict) -> dict:
+    """Kickoff, the last moment to answer and the officer's latest venue check for one assignment row."""
+    from services.stats_request_alignment import assignment_kickoff, respond_deadline
+    kickoff = assignment_kickoff(request_snapshot, assignment_snapshot)
+    assigned = assignment.get("assigned_at") or assignment.get("created_at")
+    deadline = respond_deadline(kickoff, assigned if isinstance(assigned, datetime) else None) if kickoff else None
+    seen = assignment.get("presence") if isinstance(assignment.get("presence"), dict) else {}
+    at = seen.get("at")
+    if isinstance(at, datetime):
+        at = (at if at.tzinfo else at.replace(tzinfo=timezone.utc)).isoformat()
+    return {
+        "kickoffAt": kickoff.isoformat() if kickoff else "",
+        "respondBy": deadline.isoformat() if deadline else "",
+        "presence": {"inside": bool(seen.get("inside")), "on_site_s": int(seen.get("on_site_s") or 0),
+                     "at": str(at or "")} if seen else None,
+    }
+
+
 def _overlay_player_row(request_doc: dict, assignment: dict) -> dict:
     """A player assigned from inside a club request must read as that player, not as the club."""
     ref = str(assignment.get("player_request_id") or assignment.get("request_reference_id") or "")
@@ -3299,6 +3317,8 @@ async def tracker_assignments(request: Request):
                 # can display all request details, not only this route's
                 # flattened aliases.
                 "stats_request": stats_request_snapshot,
+                # Kickoff, the answer deadline and the last venue check: the card shows one countdown at a time.
+                **_row_timing(assignment, stats_request_snapshot, assignment_snapshot),
             }
         )
 
@@ -3671,6 +3691,38 @@ async def _update_owned_assignment_or_request(
 # ==============================================================================
 # SECTION START: ROUTES (PART 2)
 # ==============================================================================
+async def _response_timing(row: Optional[dict]) -> dict:
+    """Kickoff and the answer deadline of an assignment, as ISO text (empty when the fixture has no time)."""
+    from services.stats_request_alignment import assignment_kickoff, respond_deadline
+    if not row:
+        return {"kickoff": None, "respond_by": None}
+    fixture = row
+    try:
+        fixture = await fixture_of(row, requests=stats_requests_collection,
+                                   matches=_database["matches"] if _database is not None else None)
+    except Exception:
+        pass       # the row's own date and time are still good enough
+    kickoff = assignment_kickoff(fixture, row)
+    if kickoff is None:
+        return {"kickoff": None, "respond_by": None}
+    assigned = row.get("assigned_at") or row.get("created_at")
+    return {"kickoff": kickoff,
+            "respond_by": respond_deadline(kickoff, assigned if isinstance(assigned, datetime) else None)}
+
+
+async def _refuse_late_answer(identifier: str, assignment_id: str) -> None:
+    """409 once the time to accept or decline has passed (two hours before kickoff)."""
+    row, _ = await _owned_work(identifier, assignment_id)
+    if not row or str(row.get("status") or "").lower() not in ("", "assigned", "pending"):
+        return
+    deadline = (await _response_timing(row))["respond_by"]
+    if deadline is not None and datetime.now(timezone.utc) > deadline:
+        raise HTTPException(
+            status_code=409,
+            detail="The time to answer this assignment has passed. Assignments must be accepted or "
+                   "declined at least 2 hours before kickoff.")
+
+
 @router.post("/api/dco/accept-assignment")
 async def accept_assignment(request: Request, payload: AssignmentDecision):
     identifier = _dco_id(await _current_tracker_user(request))
@@ -3678,6 +3730,7 @@ async def accept_assignment(request: Request, payload: AssignmentDecision):
     if not assignment_id:
         raise HTTPException(status_code=400, detail="assignment_id is required")
     await _refuse_void_work(identifier, [assignment_id], finished=True)
+    await _refuse_late_answer(identifier, assignment_id)
     updated = await _update_owned_assignment_or_request(
         identifier, assignment_id, {"status": "accepted", "accepted_at": _now()},
         blocked=_VOID_WORK + _FINISHED_WORK,

@@ -327,8 +327,8 @@ export function ClubRequestCard({ ctx }) {
         </Section>
 
         <div class={`note note-${wmsg.tone}`}><i class={`fas ${wmsg.icon}`}></i> {wmsg.text}</div>
-        {win.state === 'open' ? <div class="countdown-row"><Countdown to={win.closesAt} label="Submit within" doneLabel="Request window closed" /></div> : null}
-        {win.state === 'early' ? <div class="countdown-row"><Countdown to={win.opensAt} label="You can submit in" doneLabel="Request window open" /></div> : null}
+        {win.state === 'open' ? <div class="countdown-row"><Countdown to={win.closesAt} label="Submit within" doneLabel="Request window closed" title="The request window" detail="After this the request window closes: an officer has to be assigned and answer before kick-off, so tracking can no longer be requested for this match." /></div> : null}
+        {win.state === 'early' ? <div class="countdown-row"><Countdown to={win.opensAt} label="You can submit in" doneLabel="Request window open" title="The request window" detail="Stats tracking can only be requested inside the request window before kick-off. The form unlocks by itself when the window opens." /></div> : null}
         {form.match_id ? <div class="note note-blue" style="margin-top:.6rem;"><i class="fas fa-link"></i> This request is linked to match <strong>{form.match_id}</strong> — the same match reference the club and player dashboards use.</div> : null}
 
         <div class={clsx('mc-rate', quote.ready && !quote.sufficient && 'bad')}>

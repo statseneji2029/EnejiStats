@@ -2,7 +2,7 @@
 import { uid } from '../../lib/format';
 import { canonicalPosition, formatPositions, positionCode, uniquePositions } from '../../lib/positions';
 import type { Assignment, Dict, PlayerEvent, PositionSpell, Side, TrackedPlayer, TrackingContext } from '../../types';
-import { EVENT_TYPE, PLAYER_METRICS, derivedContributions, playerCategory } from './metrics';
+import { EVENT_TYPE, PLAYER_METRICS, derivedContributions, isGoalkeeper, outcomeTone, playerCategory } from './metrics';
 import { matchSeconds, periodOf, secondsOf, type ClockSnapshot } from './useMatchClock';
 
 const same = (a: string, b: string) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -137,7 +137,8 @@ export function buildPlayerEvent(player: TrackedPlayer, input: ActionInput, snap
 }
 
 export const countOf = (player: TrackedPlayer, metric: string): number => player.events.filter((e) => e.metric === metric).length;
-export const successOf = (player: TrackedPlayer, metric: string): number => player.events.filter((e) => e.metric === metric && ['successful', 'won', 'on_target', 'saved'].includes(e.outcome ?? '')).length;
+export const successOf = (player: TrackedPlayer, metric: string): number => player.events.filter((e) => e.metric === metric && outcomeTone(metric, e.outcome) === 'ok').length;
+export const failureOf = (player: TrackedPlayer, metric: string): number => player.events.filter((e) => e.metric === metric && outcomeTone(metric, e.outcome) === 'bad').length;
 export const minutesOf = (player: TrackedPlayer): number => Math.floor((player.participation[0] + player.participation[1]) / 60);
 export const sentOff = (player: TrackedPlayer): boolean => player.events.some((e) => e.metric === 'cards' && e.valueType !== 'yellow');
 
@@ -153,7 +154,7 @@ const playerBlock = (player: TrackedPlayer, ctx: TrackingContext): Dict => ({
   events: player.events.map((e) => ({ ...e, playerId: player.playerId || null, assignmentId: player.assignmentId, position: e.position || player.position, period: e.clock.period, elapsedSeconds: e.clock.elapsedSeconds })),
 });
 
-export interface PlayerState { players: TrackedPlayer[]; clock: ClockSnapshot; score: Record<Side, number>; }
+export interface PlayerState { players: TrackedPlayer[]; clock: ClockSnapshot; score: Record<Side, number>; history?: Step[]; redo?: Step[]; }
 
 export function playerPayload(mode: 'draft' | 'submit', uidValue: string, ctx: TrackingContext, lead: Assignment, players: TrackedPlayer[], state: PlayerState, trigger: 'individual' | 'match_end' | 'autosave', geo: Dict = {}): Dict {
   const period = periodOf(state.clock.phase);
@@ -194,4 +195,101 @@ export function positionLogFromDraft(row: Dict): PositionSpell[] | null {
   const spells = Array.isArray(row.position_timeline) ? row.position_timeline : null;
   if (!spells) return null;
   return spells.filter((s: Dict) => s && s.position).map((s: Dict) => ({ position: positionCode(s.position), period: Number(s.period) === 2 ? 2 : 1, matchSeconds: Number(s.match_seconds ?? s.matchSeconds) || 0 }));
+}
+
+/* ── Starting eleven or bench ───────────────────────────────── */
+/**
+ * Before anything is recorded the officer can correct whether the player starts or is on the bench
+ * (the club's lineup decides when there is one). A substitute has no position spell until they come on.
+ */
+export function setRole(player: TrackedPlayer, role: 'starter' | 'substitute'): TrackedPlayer {
+  if (player.events.length || player.lineupRole === role) return player;
+  if (role === 'substitute') return { ...player, lineupRole: 'substitute', onField: false, positionLog: [], participation: [0, 0] };
+  return { ...player, lineupRole: 'starter', onField: true, mainPosition: player.position, positionLog: [{ position: player.position, ...KICKOFF }] };
+}
+
+/* ── The scoreboard follows the goals that are recorded ─────── */
+export interface ScoreChange { side: Side; delta: number; }
+const otherSide = (side: Side): Side => (side === 'home' ? 'away' : 'home');
+/**
+ * What a recorded action does to the score: a goal by an outfield player counts for their team,
+ * a goal conceded by a goalkeeper (a shot faced that ended in a goal) counts for the opposition.
+ */
+export function scoreChangeOf(player: Pick<TrackedPlayer, 'team' | 'position'>, metric: string, outcome: string | null, eventPosition?: string): ScoreChange | null {
+  if (metric === 'goals') return { side: player.team, delta: 1 };
+  if (metric === 'shots_faced' && outcome === 'goal' && isGoalkeeper(eventPosition || player.position)) return { side: otherSide(player.team), delta: 1 };
+  return null;
+}
+
+/* ── Undo and redo ──────────────────────────────────────────── */
+/** Everything about a player, other than their events, that a recorded action can change. */
+export interface FieldSnapshot { position: string; mainPosition: string; positionLog: PositionSpell[]; onField: boolean; lineupRole: TrackedPlayer['lineupRole']; }
+export const snapshotOf = (player: TrackedPlayer): FieldSnapshot => ({
+  position: player.position, mainPosition: player.mainPosition, positionLog: player.positionLog, onField: player.onField, lineupRole: player.lineupRole,
+});
+/**
+ * One thing the officer did, with all of its effects in one place: the events it added or removed
+ * (each event carries its own pitch location, time and counters), the player's field state before and
+ * after, and the goal it put on the scoreboard. Undo reverses the whole step; redo replays it.
+ */
+export interface Step {
+  id: string; assignmentId: string | null; label: string;
+  added: PlayerEvent[]; removed: PlayerEvent[];
+  before: FieldSnapshot | null; after: FieldSnapshot | null;
+  score: ScoreChange | null;
+}
+const byClock = (a: PlayerEvent, b: PlayerEvent) => a.clock.period - b.clock.period || a.clock.elapsedSeconds - b.clock.elapsedSeconds || a.recordedAt.localeCompare(b.recordedAt);
+
+export function applyStepToPlayers(players: TrackedPlayer[], step: Step, direction: 'undo' | 'redo'): TrackedPlayer[] {
+  if (!step.assignmentId) return players;
+  const drop = new Set((direction === 'redo' ? step.removed : step.added).map((e) => e.eventId));
+  const put = direction === 'redo' ? step.added : step.removed;
+  const fields = direction === 'redo' ? step.after : step.before;
+  return players.map((player) => {
+    if (player.assignmentId !== step.assignmentId) return player;
+    const kept = player.events.filter((e) => !drop.has(e.eventId));
+    const present = new Set(kept.map((e) => e.eventId));
+    const events = [...kept, ...put.filter((e) => !present.has(e.eventId))].sort(byClock);
+    return { ...player, ...(fields ?? {}), events };
+  });
+}
+export function applyStepToScore(score: Record<Side, number>, step: Step, direction: 'undo' | 'redo'): Record<Side, number> {
+  if (!step.score) return score;
+  const delta = direction === 'redo' ? step.score.delta : -step.score.delta;
+  return { ...score, [step.score.side]: Math.max(0, score[step.score.side] + delta) };
+}
+/** The latest step that belongs to this player, or to the scoreboard itself. */
+export const lastStepIndex = (steps: Step[], assignmentId: string): number => {
+  for (let i = steps.length - 1; i >= 0; i -= 1) if (!steps[i].assignmentId || steps[i].assignmentId === assignmentId) return i;
+  return -1;
+};
+
+/** Whether the player is on the field, worked out from the events alone (for tracking restored without its history). */
+export function fieldStateFrom(player: TrackedPlayer, events: PlayerEvent[]): Pick<TrackedPlayer, 'onField' | 'positionLog'> {
+  const lastSub = [...events].reverse().find((e) => e.metric === 'substitutions');
+  const dismissed = events.some((e) => e.metric === 'cards' && e.valueType !== 'yellow');
+  // With no substitution left, a starter is back on the field and a named substitute back on the bench.
+  const onField = !dismissed && (lastSub ? lastSub.valueType === 'on' : player.lineupRole !== 'substitute');
+  const neverEntered = player.lineupRole === 'substitute' && !events.some((e) => e.metric === 'substitutions' && e.valueType === 'on');
+  return { onField, positionLog: neverEntered ? [] : player.positionLog };
+}
+/**
+ * The step that recorded an event, rebuilt from the event itself. Used to take an action out of the
+ * log, and to undo tracking that was restored from a saved draft (which has no history of its own).
+ */
+export function additionStepFor(player: TrackedPlayer, event: PlayerEvent, id: string, label: string, countScore: boolean): Step {
+  const remaining = player.events.filter((e) => e.eventId !== event.eventId);
+  return {
+    id, assignmentId: player.assignmentId, label, added: [event], removed: [],
+    before: { ...snapshotOf(player), ...fieldStateFrom(player, remaining) }, after: snapshotOf(player),
+    score: countScore ? scoreChangeOf(player, event.metric, event.outcome, event.position) : null,
+  };
+}
+/** Why a recorded action ends the player's match, or '' when it does not. */
+export function leavingReason(event: PlayerEvent | undefined): '' | 'substituted' | 'second_yellow' | 'red' {
+  if (!event) return '';
+  if (event.metric === 'substitutions' && event.valueType === 'off') return 'substituted';
+  if (event.metric === 'cards' && event.valueType === 'second_yellow') return 'second_yellow';
+  if (event.metric === 'cards' && event.valueType === 'red') return 'red';
+  return '';
 }

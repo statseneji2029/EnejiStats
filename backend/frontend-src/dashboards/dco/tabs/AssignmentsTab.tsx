@@ -13,6 +13,7 @@ import type { Assignment } from '../types';
 import AssignmentCard from './assignments/AssignmentCard';
 import LineupSheet from './assignments/LineupSheet';
 import { countAssignments, fixtureKey, fixtureLabel, isOpen, isTrackable, trackingWindow } from './assignments/logic';
+import { readGps } from './tracker/clubEngine';
 
 type Filter = 'open' | 'awaiting' | 'ready' | 'done' | 'all';
 const FILTERS: [Filter, string][] = [['open', 'Open'], ['awaiting', 'Awaiting response'], ['ready', 'Ready to track'], ['done', 'Submitted'], ['all', 'All']];
@@ -22,9 +23,10 @@ const matches = (a: Assignment, filter: Filter): boolean =>
     : filter === 'ready' ? isTrackable(a) : a.status === 'completed' || a.status === 'pending_approval';
 
 export default function AssignmentsTab({ active }: { active: boolean }) {
-  const { data, failed, reload, toast, openTracker, session } = useDco();
+  const { uid, data, failed, reload, toast, openTracker, session } = useDco();
   const [filter, setFilter] = useState<Filter>('open');
   const [busyId, setBusyId] = useState('');
+  const [checkingId, setCheckingId] = useState('');
   const [declining, setDeclining] = useState<Assignment | null>(null);
   const [lineupFor, setLineupFor] = useState<Assignment | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
@@ -62,6 +64,18 @@ export default function AssignmentsTab({ active }: { active: boolean }) {
     try { await trackerApi.decline(a.id, reason); setDeclining(null); await reload(['assignments', 'metrics']); toast('Assignment declined. The admin will assign another officer.', 'success'); }
     catch (error) { toast(errorText(error, 'The assignment could not be declined.'), 'error'); await reload(['assignments']); }
     finally { setBusyId(''); }
+  };
+  /** Arrival at the venue, confirmed by the phone's location against the registered ground. */
+  const checkIn = async (a: Assignment) => {
+    if (checkingId) return;
+    setCheckingId(a.id);
+    try {
+      const fix = await readGps();
+      if (!fix) { toast('Turn on location and allow access, then check in again.', 'warning', 7000); return; }
+      const result = await trackerApi.presence(uid, { assignment_id: a.id, ...fix });
+      await reload(['assignments']);
+      toast(result.inside ? `You are checked in at ${result.venue_name}.` : `You are ${result.distance_m} m from ${result.venue_name}. Check in again when you are inside the ground.`, result.inside ? 'success' : 'warning', 7000);
+    } catch (error) { toast(errorText(error, 'Your location could not be checked.'), 'error', 7000); } finally { setCheckingId(''); }
   };
   const toggle = (a: Assignment) => setSelected((ids) => {
     if (ids.includes(a.id)) return ids.filter((id) => id !== a.id);
@@ -131,7 +145,8 @@ export default function AssignmentsTab({ active }: { active: boolean }) {
                 {items.map((a) => (
                   <AssignmentCard key={a.id} assignment={a} busy={busyId === a.id} selectable={a.kind === 'player' && isTrackable(a) && items.filter((i) => i.kind === 'player' && isTrackable(i)).length > 1}
                     selected={selected.includes(a.id)} onSelect={() => toggle(a)} onAccept={() => { void accept(a); }} onDecline={() => setDeclining(a)}
-                    onTrack={() => track(a)} onLineups={() => setLineupFor(a)} />
+                    onTrack={() => track(a)} onLineups={() => setLineupFor(a)}
+                    mounted={!!session?.assignmentIds.includes(a.id)} onCheckIn={() => { void checkIn(a); }} checkingIn={checkingId === a.id} />
                 ))}
               </section>
             );

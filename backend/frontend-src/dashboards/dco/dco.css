@@ -359,3 +359,27 @@ body.modal-open { overflow: hidden; }
 .dc-core .deadline-item__open:hover { text-decoration: underline; }
 @media (max-width: 520px) { .dc-core .deadline-chip__time { display: none; } .dc-core .deadline-panel { position: fixed; top: 64px; right: 12px; left: 12px; width: auto; } }
 @media (prefers-reduced-motion: reduce) { .countdown--critical, .dc-core .deadline-chip--critical { animation: none; } }
+
+/* A countdown that explains itself: tap (phone) or hover (computer) to read what the time limit is for. */
+.countdown-tip { position: relative; display: inline-flex; max-width: 100%; vertical-align: middle; }
+.countdown--info { cursor: pointer; font-family: inherit; text-align: left; -webkit-tap-highlight-color: transparent; }
+.countdown--info:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.countdown__face { display: inline-flex; align-items: center; gap: .35rem; }
+.countdown__more { font-size: .82em; opacity: .65; }
+.countdown-tip__panel { display: none; position: absolute; z-index: 80; top: calc(100% + 6px); left: 0; width: min(300px, 82vw); padding: .6rem .75rem; border-radius: 10px; background: #0f172a; color: #f8fafc; box-shadow: 0 10px 30px rgba(15,23,42,.35); font-size: .76rem; font-weight: 500; line-height: 1.45; white-space: normal; text-align: left; }
+.countdown-tip__panel::before { content: ""; position: absolute; top: -5px; left: 18px; width: 10px; height: 10px; background: #0f172a; transform: rotate(45deg); }
+.countdown-tip__title { display: block; font-size: .8rem; font-weight: 800; margin-bottom: .2rem; color: #fff; }
+.countdown-tip__detail { display: block; }
+.countdown-tip__when { display: block; margin-top: .35rem; font-size: .68rem; color: #cbd5e1; }
+.countdown-tip.is-open .countdown-tip__panel { display: block; }
+@media (hover: hover) { .countdown-tip:hover .countdown-tip__panel { display: block; } }
+
+/* Assignment card: one countdown at a time, and where the assignment is in its four steps. */
+.dc-core .dc-asg__timer { padding: .1rem 1rem 0; margin: .5rem 0 .2rem; }
+.dc-core .dc-steps { display: inline-flex; align-items: center; gap: 0; list-style: none; margin: 0; padding: 0; font-size: .68rem; font-weight: 700; color: #94a3b8; flex-wrap: wrap; }
+.dc-core .dc-steps li { display: inline-flex; align-items: center; }
+.dc-core .dc-steps li + li::before { content: ""; width: 14px; height: 2px; margin: 0 .3rem; background: #cbd5e1; border-radius: 2px; }
+.dc-core .dc-steps li.is-done { color: #16a34a; }
+.dc-core .dc-steps li.is-done + li::before { background: #16a34a; }
+.dc-core .dc-steps li.is-now { color: var(--primary); font-weight: 800; }
+.dc-core .dc-chip--ok { background: #dcfce7; color: #166534; border-color: #bbf7d0; }

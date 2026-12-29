@@ -70,7 +70,7 @@ export default function OverviewTab({ active }: { active: boolean }) {
                     <span class="sv-chips">
                       {match.coverage?.officers ? <Tag tone="green" icon="fa-user-check">{plural(match.coverage.officers, 'officer')}</Tag> : <Tag tone="red" icon="fa-user-slash">No officer</Tag>}
                       {match.coverage?.waiting ? <Tag tone="amber">{match.coverage.waiting} waiting</Tag> : null}
-                      {match.kickoff ? <Countdown to={match.kickoff} compact label={match.coverage?.waiting ? 'Assign within' : 'Kick-off in'} doneLabel="Kicked off" /> : null}
+                      {match.kickoff ? <Countdown to={match.kickoff} compact label={match.coverage?.waiting ? 'Assign within' : 'Kick-off in'} doneLabel="Kicked off" title={match.coverage?.waiting ? 'Requests are waiting for an officer' : 'Kick-off'} detail={match.coverage?.waiting ? 'Assign an officer now: they must accept at least 2 hours before kick-off, and a request with no officer at kick-off is cancelled and refunded.' : 'Every request on this match has an officer. Officers are due at the venue 30 minutes before kick-off and the match clock unlocks at kick-off.'} /> : null}
                     </span>
                   </span>
                 </button>

@@ -65,6 +65,49 @@ def kickoff_datetime(match_date: Any, match_time: Any, match_timezone: Any = Non
     return dt.astimezone(timezone.utc)
 
 
+# The officer's timetable for one assignment. The DCO dashboard shows the same times
+# (frontend-src/dashboards/dco/tabs/assignments/logic.ts); change them together.
+RESPOND_BEFORE_KICKOFF = timedelta(hours=2)      # accept or decline at least this long before kickoff
+LATE_RESPONSE_WINDOW = timedelta(minutes=30)     # work assigned inside those two hours: this long, never past kickoff
+CLOCK_TOLERANCE = timedelta(seconds=30)          # a phone clock a few seconds fast must not lock an officer out
+
+
+def respond_deadline(kickoff: datetime, assigned_at: Optional[datetime] = None) -> datetime:
+    """The last moment an officer may accept or decline an assignment.
+
+    Two hours before kickoff. An assignment made later than that (or within 30 minutes of it) keeps
+    30 minutes from the moment it was made, but never runs past kickoff."""
+    normal = kickoff - RESPOND_BEFORE_KICKOFF
+    if assigned_at is None:
+        return normal
+    if assigned_at.tzinfo is None:
+        assigned_at = assigned_at.replace(tzinfo=timezone.utc)      # Mongo returns naive UTC
+    if assigned_at <= normal - LATE_RESPONSE_WINDOW:
+        return normal
+    return min(kickoff, max(normal, assigned_at + LATE_RESPONSE_WINDOW))
+
+
+def kickoff_reached(kickoff: Optional[datetime], now: datetime) -> bool:
+    """Whether the match clock may run: never before the scheduled kickoff. An unknown kickoff does not block."""
+    return kickoff is None or now >= kickoff - CLOCK_TOLERANCE
+
+
+def assignment_kickoff(*sources: Any) -> Optional[datetime]:
+    """Kickoff from the first source (fixture, request, assignment…) that carries a usable date and time."""
+    for source in sources:
+        if not isinstance(source, dict):
+            continue
+        day = source.get("match_date") or source.get("matchDate")
+        clock = source.get("match_time") or source.get("matchTime")
+        if not day or not clock:
+            continue
+        try:
+            return kickoff_datetime(str(day)[:10], str(clock)[:5], source.get("match_timezone"))
+        except ValueError:
+            continue
+    return None
+
+
 def validate_stats_window(match_date: Any, match_time: Any, match_timezone: Any,
                           minimum_hours: int, maximum_hours: int,
                           now: Optional[datetime] = None) -> datetime:

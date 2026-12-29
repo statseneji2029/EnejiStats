@@ -39,6 +39,8 @@ export interface LiveFeed {
 }
 export interface ControlCard {
   key: string; officer: Officer; presence: Presence; status: WorkStatus;
+  /** The earliest time by which the officer must accept or decline work on this match. */
+  respond_by?: string | null;
   match: { match_id: string; home_team: string; away_team: string; match_date: string; match_time: string; kickoff: string | null; venue: string; venue_state: string; venue_country: string; competition: string };
   assignments: { assignment_id: string; kind: 'player' | 'team'; player_name: string; position: string; jersey_number: string; club_name: string; status: WorkStatus; heatmap: boolean }[];
   live: LiveFeed | null;

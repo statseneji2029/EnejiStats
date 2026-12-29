@@ -5,6 +5,9 @@
  * and it catches up at once when the tab becomes visible again. The colour follows the urgency:
  * calm (more than a day), soon (within 24 hours), urgent (within the hour), critical (15 minutes),
  * over (time is up). Nothing is fetched here: the target time comes from the record being shown.
+ *
+ * One countdown is shown at a time for a record: the step that is current. Given a `detail`, the chip
+ * becomes a button and a tap (phone) or hover (computer) shows what the time limit is for.
  */
 import { useEffect, useState } from 'preact/hooks';
 
@@ -87,19 +90,46 @@ export interface CountdownProps {
   /** Shown once the time has run out. */
   doneLabel?: string;
   compact?: boolean;
+  /** What the time limit is for. With `detail`, tapping or hovering the countdown shows both. */
+  title?: string;
+  /** What has to be done before the time runs out, or what happens when it does. */
+  detail?: string;
 }
 
-export default function Countdown({ to, label = 'Time left', doneLabel = 'Time is up', compact }: CountdownProps) {
+let tipSerial = 0;
+
+export default function Countdown({ to, label = 'Time left', doneLabel = 'Time is up', compact, title, detail }: CountdownProps) {
   const target = toInstant(to);
   const left = useCountdown(target);
+  const [open, setOpen] = useState(false);
+  const [tipId] = useState(() => { tipSerial += 1; return `countdown-tip-${tipSerial}`; });
   if (target === null) return null;
   const level = urgencyOf(left);
-  return (
-    <span class={`countdown countdown--${level}${compact ? ' countdown--compact' : ''}`} role="timer" title={`Until ${new Date(target).toLocaleString()}`}>
+  const until = `Until ${new Date(target).toLocaleString()}`;
+  const face = (
+    <>
       <i class={`fas ${level === 'over' ? 'fa-hourglass-end' : 'fa-hourglass-half'}`} aria-hidden="true"></i>
       {level === 'over'
         ? <span class="countdown__label">{doneLabel}</span>
         : <><span class="countdown__label">{label}</span> <strong class="countdown__time">{formatRemaining(left)}</strong></>}
+    </>
+  );
+  const classes = `countdown countdown--${level}${compact ? ' countdown--compact' : ''}`;
+  if (!detail) return <span class={classes} role="timer" title={until}>{face}</span>;
+  // With an explanation the countdown is a button: hover shows it on a computer, a tap shows it on a phone.
+  return (
+    <span class={`countdown-tip${open ? ' is-open' : ''}`} onMouseLeave={() => setOpen(false)}>
+      <button type="button" class={`${classes} countdown--info`} aria-expanded={open} aria-describedby={tipId}
+        onClick={(event) => { event.stopPropagation(); setOpen((value) => !value); }} onBlur={() => setOpen(false)}
+        onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false); }}>
+        <span class="countdown__face">{face}</span>
+        <i class="fas fa-circle-info countdown__more" aria-hidden="true"></i>
+      </button>
+      <span class="countdown-tip__panel" role="tooltip" id={tipId}>
+        {title ? <strong class="countdown-tip__title">{title}</strong> : null}
+        <span class="countdown-tip__detail">{detail}</span>
+        <span class="countdown-tip__when">{until}</span>
+      </span>
     </span>
   );
 }

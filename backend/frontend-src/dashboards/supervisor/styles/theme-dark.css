@@ -565,6 +565,9 @@ html[data-theme="dark"] .sv-core .deadline-item__detail {
 html[data-theme="dark"] .sv-core .deadline-item__open {
     color: #7a98ed
 }
+html[data-theme="dark"] .sv-core .sv-finder input[type="search"] {
+    background: #161b26
+}
 
 /* Colours written inline in components */
 html[data-theme="dark"] [style*="color: rgb(0, 74, 173)"]:not([style*="background-color: rgb(0, 74, 173)"]):not([style*="border-color: rgb(0, 74, 173)"]):not([style*="background: rgb"]):not([style*="background-color: rgb"]) { color: #7ab0f8 !important; }

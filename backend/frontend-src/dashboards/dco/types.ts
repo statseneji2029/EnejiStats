@@ -42,6 +42,12 @@ export interface Assignment {
   contactPhone: string; requestedBy: string; requestedByType: string; supervisorId: string; approvalMode: string;
   assignedAt: string; acceptedAt: string; completedAt: string; notes: string; requestNotes: string;
   notTrackedReason: string; rejectionReason: string; source: string;
+  /** Scheduled kick-off in milliseconds, or null when the date or time is not set. */
+  kickoffAt: number | null;
+  /** Latest moment the officer may accept or decline, in milliseconds. */
+  respondBy: number | null;
+  /** The officer's last location check against the venue, when one was recorded. */
+  atVenue: boolean; venueCheckedAt: string;
   raw: Dict;
 }
 
@@ -61,6 +67,8 @@ export interface MatchFacts {
 export interface TrackingContext {
   assignment_id: string; match_id: string; entity_type: 'club' | 'player'; match: MatchFacts; lineups: Lineups;
   lineups_complete: Record<Side, boolean>; individually_tracked_player_ids: string[]; live: Dict | null;
+  /** Scheduled kick-off as the server reads it (UTC, ISO). The match clock cannot start before it. */
+  kickoff_at?: string | null;
 }
 
 /** A club-tracker event exactly as the submit route validates it (_normalise_club_tracking). */
