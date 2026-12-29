@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scout Dashboard | EnejiStats</title>
+  <meta name="description" content="EnejiStats Scout Dashboard — player and club search, watchlist, comparison and scouting reports" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#004aad" />
+  <script>
+    /* Theme chosen on this device, applied before the first paint (see components/ThemeToggle.tsx). */
+    (function () {
+      var theme = 'light';
+      try { if (localStorage.getItem('enejistats_theme') === 'dark') theme = 'dark'; } catch (e) { /* storage blocked: light */ }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="icon" href="{{ bootstrap.brandLogo }}" />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  {#- Thin shell: everything below is resolved from static/dist/.vite/manifest.json by app/vite_assets.py #}
+  {%- for href in assets.styles %}
+  <link rel="stylesheet" href="{{ href }}" />
+  {%- endfor %}
+  {%- for href in assets.preloads %}
+  <link rel="modulepreload" href="{{ href }}" />
+  {%- endfor %}
+  <style>
+    /* First-paint loading shell — replaced by the dashboard as soon as it mounts. */
+    html, body { margin: 0; }
+    body { background: #f0f4f8; font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .boot { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #64748b; }
+    .boot__mark { display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: .55; animation: boot-breathe 1.9s ease-in-out infinite; }
+    .boot__mark img { width: 84px; height: 84px; object-fit: contain; }
+    .boot__word { font-size: 1.35rem; font-weight: 900; letter-spacing: 3px; color: #1a4fa0; line-height: 1; }
+    .boot__word span { color: #f5b800; }
+    .boot__label { font-size: .85rem; font-weight: 600; }
+    html[data-theme="dark"] body { background: #0b1220; }
+    html[data-theme="dark"] .boot { color: #94a3b8; }
+    html[data-theme="dark"] .boot__word { color: #8fb4f5; }
+    @keyframes boot-breathe { 0%, 100% { opacity: .32; transform: scale(.97); } 50% { opacity: .78; transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) { .boot__mark { animation: none; opacity: .6; } }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="boot" role="status" aria-live="polite">
+      <div class="boot__mark" aria-hidden="true">
+        <img src="{{ bootstrap.brandLogo }}" alt="" width="84" height="84" />
+        <div class="boot__word">Eneji<span>Stats</span></div>
+      </div>
+      <div class="boot__label">Loading Scout Dashboard…</div>
+    </div>
+  </div>
+  <noscript>
+    <p style="text-align:center;padding:2rem;font-family:sans-serif;">The EnejiStats Scout Dashboard needs JavaScript. Please enable it and reload this page.</p>
+  </noscript>
+  <script>window.__ENEJI_BOOTSTRAP__ = {{ bootstrap | tojson }};</script>
+  {%- for src in assets.scripts %}
+  <script type="module" src="{{ src }}"></script>
+  {%- endfor %}
+</body>
+</html>

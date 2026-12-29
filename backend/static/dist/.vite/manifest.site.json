@@ -1,0 +1,236 @@
+{
+  "_htm.module-ColuG08O.js": {
+    "file": "dashboards/site/htm.module-ColuG08O.js",
+    "name": "htm.module"
+  },
+  "_live-CWmC00by.js": {
+    "file": "dashboards/site/live-CWmC00by.js",
+    "name": "live",
+    "imports": [
+      "_htm.module-ColuG08O.js"
+    ]
+  },
+  "_positions-Btg6v9kO.js": {
+    "file": "dashboards/site/positions-Btg6v9kO.js",
+    "name": "positions",
+    "imports": [
+      "_htm.module-ColuG08O.js"
+    ]
+  },
+  "frontend-src/site/index.ts": {
+    "file": "dashboards/site/site-Bqklndj0.js",
+    "name": "site",
+    "src": "frontend-src/site/index.ts",
+    "isEntry": true,
+    "dynamicImports": [
+      "frontend-src/site/pages/index/index.page.ts",
+      "frontend-src/site/pages/about/about.page.ts",
+      "frontend-src/site/pages/browse/browse.page.ts",
+      "frontend-src/site/pages/leaderboard/leaderboard.page.ts",
+      "frontend-src/site/pages/competitions/competitions.page.ts",
+      "frontend-src/site/pages/contact/contact.page.ts",
+      "frontend-src/site/pages/pricing/pricing.page.ts",
+      "frontend-src/site/pages/player-profile/player-profile.page.ts",
+      "frontend-src/site/pages/club-profile/club-profile.page.ts",
+      "frontend-src/site/pages/login/login.page.ts",
+      "frontend-src/site/pages/forgot-password/forgot-password.page.ts",
+      "frontend-src/site/pages/register/register.page.ts",
+      "frontend-src/site/pages/cookies/cookies.page.ts",
+      "frontend-src/site/pages/privacy-terms/privacy-terms.page.ts",
+      "frontend-src/site/pages/terms-privacy/terms-privacy.page.ts"
+    ],
+    "css": [
+      "dashboards/site/site-Bt4k9G_N.css"
+    ]
+  },
+  "frontend-src/site/pages/about/about.page.ts": {
+    "file": "dashboards/site/about.page-DWjFSlEl.js",
+    "name": "about.page",
+    "src": "frontend-src/site/pages/about/about.page.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_htm.module-ColuG08O.js",
+      "_live-CWmC00by.js"
+    ],
+    "css": [
+      "dashboards/site/about-DwKH7gP_.css"
+    ]
+  },
+  "frontend-src/site/pages/browse/browse.page.ts": {
+    "file": "dashboards/site/browse.page-u8Gh7XFO.js",
+    "name": "browse.page",
+    "src": "frontend-src/site/pages/browse/browse.page.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_htm.module-ColuG08O.js",
+      "_live-CWmC00by.js"
+    ],
+    "css": [
+      "dashboards/site/browse-BxCt_3Lz.css"
+    ]
+  },
+  "frontend-src/site/pages/club-profile/club-profile.page.ts": {
+    "file": "dashboards/site/club-profile.page-MLc8I-kG.js",
+    "name": "club-profile.page",
+    "src": "frontend-src/site/pages/club-profile/club-profile.page.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_htm.module-ColuG08O.js",
+      "_live-CWmC00by.js"
+    ],
+    "css": [
+      "dashboards/site/club-profile-BvIJrp6S.css"
+    ]
+  },
+  "frontend-src/site/pages/competitions/competitions.page.ts": {
+    "file": "dashboards/site/competitions.page-8UgxrAVn.js",
+    "name": "competitions.page",
+    "src": "frontend-src/site/pages/competitions/competitions.page.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_htm.module-ColuG08O.js",
+      "_live-CWmC00by.js"
+    ],
+    "css": [
+      "dashboards/site/competitions-BiWZsFgt.css"
+    ]
+  },
+  "frontend-src/site/pages/contact/contact.page.ts": {
+    "file": "dashboards/site/contact.page-BjUlCfFc.js",
+    "name": "contact.page",
+    "src": "frontend-src/site/pages/contact/contact.page.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_htm.module-ColuG08O.js"
+    ],
+    "css": [
+      "dashboards/site/contact-lvok-49W.css"
+    ]
+  },
+  "frontend-src/site/pages/cookies/cookies.page.ts": {
+    "file": "dashboards/site/cookies.page-B9y7oxyl.js",
+    "name": "cookies.page",
+    "src": "frontend-src/site/pages/cookies/cookies.page.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_htm.module-ColuG08O.js"
+    ],
+    "css": [
+      "dashboards/site/cookies-Q9VKKzr5.css"
+    ]
+  },
+  "frontend-src/site/pages/forgot-password/forgot-password.page.ts": {
+    "file": "dashboards/site/forgot-password.page-AbbjfLzQ.js",
+    "name": "forgot-password.page",
+    "src": "frontend-src/site/pages/forgot-password/forgot-password.page.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_htm.module-ColuG08O.js"
+    ],
+    "css": [
+      "dashboards/site/forgot-password-DyXyRFtc.css"
+    ]
+  },
+  "frontend-src/site/pages/index/index.page.ts": {
+    "file": "dashboards/site/index.page-B-NZLFzz.js",
+    "name": "index.page",
+    "src": "frontend-src/site/pages/index/index.page.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_htm.module-ColuG08O.js",
+      "_live-CWmC00by.js"
+    ],
+    "css": [
+      "dashboards/site/index-C1mHiGxg.css"
+    ]
+  },
+  "frontend-src/site/pages/leaderboard/leaderboard.page.ts": {
+    "file": "dashboards/site/leaderboard.page-NBhiuHve.js",
+    "name": "leaderboard.page",
+    "src": "frontend-src/site/pages/leaderboard/leaderboard.page.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_htm.module-ColuG08O.js",
+      "_live-CWmC00by.js"
+    ],
+    "css": [
+      "dashboards/site/leaderboard-lxUa2CaS.css"
+    ]
+  },
+  "frontend-src/site/pages/login/login.page.ts": {
+    "file": "dashboards/site/login.page-CX37zzP9.js",
+    "name": "login.page",
+    "src": "frontend-src/site/pages/login/login.page.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_htm.module-ColuG08O.js"
+    ],
+    "css": [
+      "dashboards/site/login-C2vMb6XN.css"
+    ]
+  },
+  "frontend-src/site/pages/player-profile/player-profile.page.ts": {
+    "file": "dashboards/site/player-profile.page-DbMNfk7K.js",
+    "name": "player-profile.page",
+    "src": "frontend-src/site/pages/player-profile/player-profile.page.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_htm.module-ColuG08O.js",
+      "_positions-Btg6v9kO.js",
+      "_live-CWmC00by.js"
+    ],
+    "css": [
+      "dashboards/site/player-profile-CyXs9HXz.css"
+    ]
+  },
+  "frontend-src/site/pages/pricing/pricing.page.ts": {
+    "file": "dashboards/site/pricing.page-BF2FXaHW.js",
+    "name": "pricing.page",
+    "src": "frontend-src/site/pages/pricing/pricing.page.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_htm.module-ColuG08O.js",
+      "_live-CWmC00by.js"
+    ],
+    "css": [
+      "dashboards/site/pricing-x9nGWC9G.css"
+    ]
+  },
+  "frontend-src/site/pages/privacy-terms/privacy-terms.page.ts": {
+    "file": "dashboards/site/privacy-terms.page-PyyAdhdQ.js",
+    "name": "privacy-terms.page",
+    "src": "frontend-src/site/pages/privacy-terms/privacy-terms.page.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_htm.module-ColuG08O.js"
+    ],
+    "css": [
+      "dashboards/site/privacy-terms-BWDfMJAs.css"
+    ]
+  },
+  "frontend-src/site/pages/register/register.page.ts": {
+    "file": "dashboards/site/register.page-BulmksAL.js",
+    "name": "register.page",
+    "src": "frontend-src/site/pages/register/register.page.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_htm.module-ColuG08O.js",
+      "_positions-Btg6v9kO.js"
+    ],
+    "css": [
+      "dashboards/site/register-BPGk8deV.css"
+    ]
+  },
+  "frontend-src/site/pages/terms-privacy/terms-privacy.page.ts": {
+    "file": "dashboards/site/terms-privacy.page-D-MJdVXe.js",
+    "name": "terms-privacy.page",
+    "src": "frontend-src/site/pages/terms-privacy/terms-privacy.page.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_htm.module-ColuG08O.js"
+    ],
+    "css": [
+      "dashboards/site/terms-privacy-BffMqOUM.css"
+    ]
+  }
+}

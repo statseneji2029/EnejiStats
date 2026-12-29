@@ -1,0 +1,76 @@
+/* EnejiStats Scout Dashboard — styles unique to scouting (watchlist star, comparison tray, report sheet). */
+.sc-core .sc-star { background: none; border: 0; font-size: 1.05rem; color: #cbd5e1; padding: .25rem .35rem; border-radius: 8px; line-height: 1; }
+.sc-core .sc-star:hover { background: #fffbeb; color: #f59e0b; }
+.sc-core .sc-star[aria-pressed="true"] { color: #f5b800; }
+.sc-tray { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 900; display: flex; align-items: center; gap: .75rem; background: linear-gradient(90deg, #003380, #004aad); color: #fff; border-radius: 999px; padding: .5rem .6rem .5rem 1rem; box-shadow: 0 10px 30px rgba(0, 51, 128, .35); font-size: .82rem; font-weight: 700; max-width: calc(100vw - 24px); }
+.sc-tray__clear { background: rgba(255,255,255,.15); border: 0; color: #fff; width: 28px; height: 28px; border-radius: 50%; font-size: 1.1rem; line-height: 1; }
+.sc-core .sc-compare-wrap { overflow-x: auto; }
+.sc-core .sc-compare thead th { vertical-align: bottom; min-width: 130px; }
+.sc-core .sc-compare__who { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .82rem; text-transform: none; letter-spacing: 0; color: var(--text); }
+.sc-core .sc-compare__who small { color: var(--text-light); font-weight: 600; }
+.sc-core .sc-compare tr.sc-compare__section td { background: #f8fafc; font-weight: 800; color: var(--primary); text-align: left; text-transform: uppercase; font-size: .7rem; letter-spacing: .5px; }
+.sc-core .sc-sheet { border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem; background: #fff; }
+.sc-core .sc-sheet__head { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-bottom: 3px solid var(--primary); padding-bottom: .6rem; margin-bottom: .8rem; }
+.sc-core .sc-sheet__brand { font-weight: 900; letter-spacing: 2px; color: #1a4fa0; font-size: 1.1rem; }
+.sc-core .sc-sheet__brand span { color: #f5b800; }
+.sc-core .sc-sheet h3 { font-size: 1.05rem; font-weight: 900; }
+.sc-core .sc-rating { display: flex; gap: .25rem; }
+.sc-core .sc-rating button { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; font-weight: 800; color: var(--text-light); }
+.sc-core .sc-rating button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.sc-core .sc-score { display: inline-grid; place-items: center; min-width: 44px; height: 44px; padding: 0 .4rem; border-radius: 12px; background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: var(--accent); font-family: var(--mono); font-weight: 900; font-size: 1rem; }
+.sc-core .sc-picker { max-height: 240px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: .4rem; }
+.sc-core .sc-picker button { display: flex; width: 100%; gap: .6rem; align-items: center; text-align: left; background: #fff; border: 0; border-bottom: 1px solid #f1f5f9; padding: .5rem .65rem; font-size: .82rem; color: inherit; }
+.sc-core .sc-picker button:hover, .sc-core .sc-picker button[aria-pressed="true"] { background: var(--primary-soft); }
+@media print { .sc-tray { display: none !important; } .sc-core .sc-sheet { border: 0; padding: 0; } }
+
+/* ── Account tab: danger zone (account deletion request) ── */
+.sc-core .danger-zone { border: 1px solid #fecaca; border-left: 4px solid #dc2626; margin-top: 1rem; }
+.sc-core .danger-title { color: #dc2626; font-size: 1rem; font-weight: 800; margin: 0 0 .4rem; display: flex; align-items: center; gap: .5rem; }
+.sc-core .danger-hint { color: #475569; font-size: .88rem; line-height: 1.55; margin: 0 0 .9rem; max-width: 70ch; }
+.sc-core .danger-note { display: flex; flex-direction: column; gap: .3rem; background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #dc2626; border-radius: 8px; padding: .75rem .9rem; margin: 0 0 .9rem; font-size: .86rem; color: #7f1d1d; }
+.sc-core .danger-note--info { background: #f8fafc; border-color: #e2e8f0; border-left-color: #64748b; color: #334155; }
+.sc-core .danger-note__reason { overflow-wrap: anywhere; }
+.sc-core .danger-zone .btn-row { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+/* ── Header: light / dark theme switch ── */
+.sc-core .theme-toggle { width: 34px; height: 34px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.12); color: #fff; font-size: .9rem; cursor: pointer; transition: background .2s, transform .2s; }
+.sc-core .theme-toggle:hover { background: rgba(255,255,255,.24); }
+.sc-core .theme-toggle:focus-visible { outline: 2px solid #ffd700; outline-offset: 2px; }
+.sc-core .theme-toggle:active { transform: scale(.94); }
+@media (prefers-reduced-motion: reduce) { .sc-core .theme-toggle { transition: none; } }
+
+/* ── Time limits: countdown chips on cards, and the header list with early warnings ── */
+.countdown { display: inline-flex; align-items: center; gap: .35rem; padding: .22rem .6rem; border-radius: 999px; font-size: .76rem; font-weight: 600; line-height: 1.3; white-space: nowrap; border: 1px solid #bfdbfe; background: #eff6ff; color: #1e40af; font-variant-numeric: tabular-nums; }
+.countdown .countdown__time { font-weight: 800; }
+.countdown--compact { padding: .12rem .5rem; font-size: .72rem; }
+.countdown--soon { border-color: #fde68a; background: #fffbeb; color: #92400e; }
+.countdown--urgent { border-color: #fdba74; background: #fff7ed; color: #9a3412; }
+.countdown--critical { border-color: #fca5a5; background: #fef2f2; color: #991b1b; animation: countdown-pulse 1.2s ease-in-out infinite; }
+.countdown--over { border-color: #e2e8f0; background: #f1f5f9; color: #475569; }
+@keyframes countdown-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, .35); } 50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0); } }
+.countdown-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: .45rem 0; }
+.countdown-row__note { font-size: .78rem; color: #475569; }
+
+.sc-core .deadline-center { position: relative; flex: 0 0 auto; }
+.sc-core .deadline-chip { display: inline-flex; align-items: center; gap: .4rem; height: 34px; padding: 0 .65rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.12); color: #fff; font-size: .78rem; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; transition: background .2s; }
+.sc-core .deadline-chip:hover { background: rgba(255,255,255,.24); }
+.sc-core .deadline-chip:focus-visible { outline: 2px solid #ffd700; outline-offset: 2px; }
+.sc-core .deadline-chip__count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #ffd700; color: #1e1e2f; font-size: .68rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.sc-core .deadline-chip--soon { border-color: #fbbf24; background: rgba(251,191,36,.22); }
+.sc-core .deadline-chip--urgent { border-color: #fb923c; background: rgba(249,115,22,.35); }
+.sc-core .deadline-chip--critical { border-color: #f87171; background: #dc2626; animation: countdown-pulse 1.2s ease-in-out infinite; }
+.sc-core .deadline-panel { position: absolute; top: calc(100% + 10px); right: 0; width: min(380px, calc(100vw - 24px)); max-height: min(70vh, 520px); overflow: auto; background: #ffffff; color: #1e293b; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 18px 40px rgba(2, 6, 23, .28); z-index: 2000; text-align: left; }
+.sc-core .deadline-panel__head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .7rem .9rem; border-bottom: 1px solid #e2e8f0; font-size: .88rem; color: #0f172a; position: sticky; top: 0; background: #ffffff; }
+.sc-core .deadline-panel__close { border: 0; background: none; font-size: 1.3rem; line-height: 1; color: #64748b; cursor: pointer; padding: 0 .25rem; }
+.sc-core .deadline-list { list-style: none; margin: 0; padding: .35rem; }
+.sc-core .deadline-item { display: flex; gap: .65rem; padding: .65rem .55rem; border-radius: 8px; }
+.sc-core .deadline-item + .deadline-item { border-top: 1px solid #f1f5f9; }
+.sc-core .deadline-item__icon { flex: 0 0 30px; height: 30px; border-radius: 8px; background: #eff6ff; color: #1e40af; display: inline-flex; align-items: center; justify-content: center; font-size: .8rem; }
+.sc-core .deadline-item__body { min-width: 0; flex: 1; }
+.sc-core .deadline-item__title { font-size: .84rem; font-weight: 700; color: #0f172a; overflow-wrap: anywhere; }
+.sc-core .deadline-item__detail { font-size: .76rem; color: #475569; margin-top: .15rem; line-height: 1.45; }
+.sc-core .deadline-item__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; margin-top: .45rem; }
+.sc-core .deadline-item__open { border: 0; background: none; color: #1d4ed8; font-size: .76rem; font-weight: 700; cursor: pointer; padding: .15rem 0; }
+.sc-core .deadline-item__open:hover { text-decoration: underline; }
+@media (max-width: 520px) { .sc-core .deadline-chip__time { display: none; } .sc-core .deadline-panel { position: fixed; top: 64px; right: 12px; left: 12px; width: auto; } }
+@media (prefers-reduced-motion: reduce) { .countdown--critical, .sc-core .deadline-chip--critical { animation: none; } }

@@ -1,0 +1,205 @@
+{
+  "_ConfirmDialog-AHmebPRZ.js": {
+    "file": "dashboards/agent/ConfirmDialog-AHmebPRZ.js",
+    "name": "ConfirmDialog",
+    "imports": [
+      "frontend-src/dashboards/agent/index.tsx",
+      "_ModalDrawer-Do5fq42s.js"
+    ]
+  },
+  "_DataTable-DQIKT4lN.js": {
+    "file": "dashboards/agent/DataTable-DQIKT4lN.js",
+    "name": "DataTable",
+    "imports": [
+      "frontend-src/dashboards/agent/index.tsx"
+    ]
+  },
+  "_ModalDrawer-Do5fq42s.js": {
+    "file": "dashboards/agent/ModalDrawer-Do5fq42s.js",
+    "name": "ModalDrawer",
+    "imports": [
+      "frontend-src/dashboards/agent/index.tsx"
+    ]
+  },
+  "_PendingPayments-!~{00i}~.js": {
+    "file": "dashboards/agent/PendingPayments-BwzWT8gv.css",
+    "src": "_PendingPayments-!~{00i}~.js"
+  },
+  "_PendingPayments-miQW9u7m.js": {
+    "file": "dashboards/agent/PendingPayments-miQW9u7m.js",
+    "name": "PendingPayments",
+    "imports": [
+      "frontend-src/dashboards/agent/index.tsx"
+    ],
+    "css": [
+      "dashboards/agent/PendingPayments-BwzWT8gv.css"
+    ]
+  },
+  "_ProposalModal-DroyMF9H.js": {
+    "file": "dashboards/agent/ProposalModal-DroyMF9H.js",
+    "name": "ProposalModal",
+    "imports": [
+      "frontend-src/dashboards/agent/index.tsx",
+      "_players-BUnXxGr5.js",
+      "_useLoad-BFsSSPP1.js",
+      "_ModalDrawer-Do5fq42s.js"
+    ]
+  },
+  "_SubTabs-DmufuPmX.js": {
+    "file": "dashboards/agent/SubTabs-DmufuPmX.js",
+    "name": "SubTabs",
+    "imports": [
+      "frontend-src/dashboards/agent/index.tsx"
+    ]
+  },
+  "_players-BUnXxGr5.js": {
+    "file": "dashboards/agent/players-BUnXxGr5.js",
+    "name": "players",
+    "imports": [
+      "frontend-src/dashboards/agent/index.tsx"
+    ]
+  },
+  "_useLoad-BFsSSPP1.js": {
+    "file": "dashboards/agent/useLoad-BFsSSPP1.js",
+    "name": "useLoad",
+    "imports": [
+      "frontend-src/dashboards/agent/index.tsx"
+    ]
+  },
+  "frontend-src/dashboards/agent/components/PaymentWizard.tsx": {
+    "file": "dashboards/agent/PaymentWizard-DDaAEQyx.js",
+    "name": "PaymentWizard",
+    "src": "frontend-src/dashboards/agent/components/PaymentWizard.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/agent/index.tsx"
+    ],
+    "css": [
+      "dashboards/agent/PaymentWizard-DLKkqN1_.css"
+    ]
+  },
+  "frontend-src/dashboards/agent/index.tsx": {
+    "file": "dashboards/agent/agent-CSHWAKSj.js",
+    "name": "agent",
+    "src": "frontend-src/dashboards/agent/index.tsx",
+    "isEntry": true,
+    "dynamicImports": [
+      "frontend-src/dashboards/agent/tabs/OverviewTab.tsx",
+      "frontend-src/dashboards/agent/tabs/PlayersTab.tsx",
+      "frontend-src/dashboards/agent/tabs/FindTab.tsx",
+      "frontend-src/dashboards/agent/tabs/ContractsTab.tsx",
+      "frontend-src/dashboards/agent/tabs/ReportsTab.tsx",
+      "frontend-src/dashboards/agent/tabs/SubscriptionTab.tsx",
+      "frontend-src/dashboards/agent/tabs/NotificationsTab.tsx",
+      "frontend-src/dashboards/agent/tabs/AccountTab.tsx",
+      "frontend-src/dashboards/agent/components/PaymentWizard.tsx"
+    ],
+    "css": [
+      "dashboards/agent/agent-BZb7OQua.css"
+    ]
+  },
+  "frontend-src/dashboards/agent/tabs/AccountTab.tsx": {
+    "file": "dashboards/agent/AccountTab-Dw514qEz.js",
+    "name": "AccountTab",
+    "src": "frontend-src/dashboards/agent/tabs/AccountTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/agent/index.tsx",
+      "_SubTabs-DmufuPmX.js",
+      "_useLoad-BFsSSPP1.js",
+      "_ConfirmDialog-AHmebPRZ.js",
+      "_ModalDrawer-Do5fq42s.js"
+    ]
+  },
+  "frontend-src/dashboards/agent/tabs/ContractsTab.tsx": {
+    "file": "dashboards/agent/ContractsTab-DnUlRzN0.js",
+    "name": "ContractsTab",
+    "src": "frontend-src/dashboards/agent/tabs/ContractsTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/agent/index.tsx",
+      "_ConfirmDialog-AHmebPRZ.js",
+      "_DataTable-DQIKT4lN.js",
+      "_SubTabs-DmufuPmX.js",
+      "_useLoad-BFsSSPP1.js",
+      "_players-BUnXxGr5.js",
+      "_ModalDrawer-Do5fq42s.js"
+    ]
+  },
+  "frontend-src/dashboards/agent/tabs/FindTab.tsx": {
+    "file": "dashboards/agent/FindTab-D9Lqfo46.js",
+    "name": "FindTab",
+    "src": "frontend-src/dashboards/agent/tabs/FindTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/agent/index.tsx",
+      "_ConfirmDialog-AHmebPRZ.js",
+      "_ProposalModal-DroyMF9H.js",
+      "_useLoad-BFsSSPP1.js",
+      "_ModalDrawer-Do5fq42s.js",
+      "_players-BUnXxGr5.js"
+    ]
+  },
+  "frontend-src/dashboards/agent/tabs/NotificationsTab.tsx": {
+    "file": "dashboards/agent/NotificationsTab-DcyVtrde.js",
+    "name": "NotificationsTab",
+    "src": "frontend-src/dashboards/agent/tabs/NotificationsTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/agent/index.tsx",
+      "_PendingPayments-miQW9u7m.js",
+      "_useLoad-BFsSSPP1.js"
+    ]
+  },
+  "frontend-src/dashboards/agent/tabs/OverviewTab.tsx": {
+    "file": "dashboards/agent/OverviewTab-Cm80m_QT.js",
+    "name": "OverviewTab",
+    "src": "frontend-src/dashboards/agent/tabs/OverviewTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/agent/index.tsx",
+      "_useLoad-BFsSSPP1.js",
+      "_players-BUnXxGr5.js"
+    ]
+  },
+  "frontend-src/dashboards/agent/tabs/PlayersTab.tsx": {
+    "file": "dashboards/agent/PlayersTab-Bg3bQIa_.js",
+    "name": "PlayersTab",
+    "src": "frontend-src/dashboards/agent/tabs/PlayersTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/agent/index.tsx",
+      "_ModalDrawer-Do5fq42s.js",
+      "_ProposalModal-DroyMF9H.js",
+      "_players-BUnXxGr5.js",
+      "_useLoad-BFsSSPP1.js"
+    ],
+    "css": [
+      "dashboards/agent/PlayersTab-tkmxPp6j.css"
+    ]
+  },
+  "frontend-src/dashboards/agent/tabs/ReportsTab.tsx": {
+    "file": "dashboards/agent/ReportsTab-BaejARk5.js",
+    "name": "ReportsTab",
+    "src": "frontend-src/dashboards/agent/tabs/ReportsTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/agent/index.tsx",
+      "_ModalDrawer-Do5fq42s.js",
+      "_useLoad-BFsSSPP1.js"
+    ]
+  },
+  "frontend-src/dashboards/agent/tabs/SubscriptionTab.tsx": {
+    "file": "dashboards/agent/SubscriptionTab-DF_2J9Ej.js",
+    "name": "SubscriptionTab",
+    "src": "frontend-src/dashboards/agent/tabs/SubscriptionTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/agent/index.tsx",
+      "_DataTable-DQIKT4lN.js",
+      "_PendingPayments-miQW9u7m.js",
+      "_useLoad-BFsSSPP1.js",
+      "_players-BUnXxGr5.js"
+    ]
+  }
+}

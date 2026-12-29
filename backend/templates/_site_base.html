@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" data-page="{{ page }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ seo.title }}</title>
+  <meta name="description" content="{{ seo.description }}" />
+  <meta name="robots" content="{{ seo.robots }}" />
+  <link rel="canonical" href="{{ seo.canonical }}" />
+  {%- if seo.prev %}
+  <link rel="prev" href="{{ seo.prev }}" />
+  {%- endif %}
+  {%- if seo.next %}
+  <link rel="next" href="{{ seo.next }}" />
+  {%- endif %}
+  <meta name="theme-color" content="#162060" />
+  <meta name="application-name" content="{{ seo.site_name }}" />
+  <link rel="icon" href="{{ brand_logo }}" />
+  <link rel="apple-touch-icon" href="{{ brand_logo }}" />
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+  <meta property="og:site_name" content="{{ seo.site_name }}" />
+  <meta property="og:type" content="{{ seo.og_type }}" />
+  <meta property="og:title" content="{{ seo.title }}" />
+  <meta property="og:description" content="{{ seo.description }}" />
+  <meta property="og:url" content="{{ seo.canonical }}" />
+  <meta property="og:image" content="{{ seo.image }}" />
+  <meta property="og:image:alt" content="{{ seo.image_alt }}" />
+  <meta property="og:locale" content="en_NG" />
+  {%- if seo.modified %}
+  <meta property="og:updated_time" content="{{ seo.modified }}" />
+  {%- endif %}
+  {%- for attribute, name, value in seo.extra %}
+  <meta {{ attribute }}="{{ name }}" content="{{ value }}" />
+  {%- endfor %}
+  <meta name="twitter:card" content="{{ seo.twitter_card }}" />
+  <meta name="twitter:title" content="{{ seo.title }}" />
+  <meta name="twitter:description" content="{{ seo.description }}" />
+  <meta name="twitter:image" content="{{ seo.image }}" />
+  <meta name="twitter:image:alt" content="{{ seo.image_alt }}" />
+  {%- for name, value in seo.verification.items() %}
+  <meta name="{{ name }}" content="{{ value }}" />
+  {%- endfor %}
+  {%- for block in seo.json_ld %}
+  <script type="application/ld+json">{{ block | safe }}</script>
+  {%- endfor %}
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="/static/css/eneji-branding.css" />
+  {#- Everything below is resolved from static/dist/.vite/manifest.json by app/vite_assets.py #}
+  {%- for href in assets.styles %}
+  <link rel="stylesheet" href="{{ href }}" />
+  {%- endfor %}
+  {%- for href in assets.preloads %}
+  <link rel="modulepreload" href="{{ href }}" />
+  {%- endfor %}
+  <style>
+    /* Server-rendered shell: readable before any script runs, replaced by the page once it mounts. */
+    html, body { margin: 0; }
+    body { background: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; }
+    .shell a { color: #f5b800; text-decoration: none; }
+    .shell a:hover, .shell a:focus-visible { text-decoration: underline; }
+    .shell-header { background: #162060; border-top: 4px solid #f5b800; }
+    .shell-header__in, .shell-main, .shell-footer__in { max-width: 1100px; margin: 0 auto; padding: 0 1rem; }
+    .shell-header__in { display: flex; align-items: center; gap: 1rem 1.5rem; flex-wrap: wrap; min-height: 70px; }
+    .shell-brand { font-weight: 900; font-size: 1.4rem; letter-spacing: 3px; color: #fff !important; }
+    .shell-brand span { color: #f5b800; }
+    .shell-nav { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .9rem; }
+    .shell-nav a { color: rgba(255, 255, 255, .85); }
+    .shell-main { padding-top: 2.5rem; padding-bottom: 3rem; min-height: 55vh; }
+    .shell-crumbs { font-size: .8rem; color: #94a3b8; margin: 0 0 1rem; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .35rem; }
+    .shell-crumbs li + li::before { content: '›'; margin-right: .35rem; }
+    .shell-main h1 { font-size: clamp(1.6rem, 4.5vw, 2.6rem); line-height: 1.15; margin: 0 0 .75rem; color: #fff; }
+    .shell-main h2 { font-size: 1.15rem; margin: 2rem 0 .75rem; color: #fff; }
+    .shell-intro { color: #cbd5e1; font-size: 1.05rem; max-width: 70ch; margin: 0 0 1.5rem; }
+    .shell-loading { color: #94a3b8; font-size: .9rem; }
+    .shell-footer { background: #1e1e2f; border-top: 1px solid rgba(255, 255, 255, .08); font-size: .85rem; color: #94a3b8; }
+    .shell-footer__in { padding-top: 1.5rem; padding-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; align-items: center; }
+    .shell-footer__in span { margin-left: auto; }
+    .seo-profile img { display: block; margin-bottom: 1rem; }
+    .seo-facts { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1.25rem; margin: 0; }
+    .seo-facts dt { color: #94a3b8; }
+    .seo-facts dd { margin: 0; color: #fff; font-weight: 600; }
+    .seo-stats, .seo-list { padding-left: 1.1rem; margin: 0; }
+    .seo-list { columns: 2 220px; }
+    .seo-list li, .seo-stats li { margin-bottom: .25rem; }
+    .seo-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    .seo-table th, .seo-table td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+    .seo-table th { color: #94a3b8; font-weight: 600; font-size: .8rem; }
+    .seo-score { font-size: clamp(2rem, 7vw, 3.2rem); font-weight: 900; color: #fff; margin: .25rem 0 .5rem; }
+    .seo-score span { color: #f5b800; }
+    {% block shell_css %}{% endblock %}
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="shell">
+      <header class="shell-header">
+        <div class="shell-header__in">
+          <a class="shell-brand" href="/" aria-label="EnejiStats home">Eneji<span>Stats</span></a>
+          <nav class="shell-nav" aria-label="Main">
+            {%- for href, label in nav_links %}
+            <a href="{{ href }}">{{ label }}</a>
+            {%- endfor %}
+          </nav>
+        </div>
+      </header>
+      <main class="shell-main" id="main">
+        {%- if breadcrumbs %}
+        <ol class="shell-crumbs" aria-label="Breadcrumb">
+          {%- for name, href in breadcrumbs %}
+          <li>{% if loop.last %}<span aria-current="page">{{ name }}</span>{% else %}<a href="{{ href }}">{{ name }}</a>{% endif %}</li>
+          {%- endfor %}
+        </ol>
+        {%- endif %}
+        {% block content %}
+        <h1>{{ heading }}</h1>
+        {% if intro %}<p class="shell-intro">{{ intro }}</p>{% endif %}
+        {% block details %}{% endblock %}
+        {% if assets.scripts %}<p class="shell-loading" role="status">Loading…</p>{% endif %}
+        {% endblock %}
+      </main>
+      <footer class="shell-footer">
+        <div class="shell-footer__in">
+          {%- for href, label in footer_links %}
+          <a href="{{ href }}">{{ label }}</a>
+          {%- endfor %}
+          <span>© EnejiStats</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+  {% block extra_body %}{% endblock %}
+  {%- if assets.scripts %}
+  <noscript>
+    <p style="text-align:center;padding:1rem;background:#7f1d1d;color:#fff;margin:0;">This page needs JavaScript for its interactive parts. Please enable it and reload.</p>
+  </noscript>
+  {%- endif %}
+  {%- for name, value in embed.items() %}
+  <script>window.{{ name }} = {{ value | safe }};</script>
+  {%- endfor %}
+  {%- for src in assets.scripts %}
+  <script type="module" src="{{ src }}"></script>
+  {%- endfor %}
+</body>
+</html>

@@ -1,0 +1,28 @@
+{#- Plain, paginated list of every public player or club profile (app/seo_routes.py). No script: it is fully readable as served. #}
+{% extends "_site_base.html" %}
+{% block shell_css %}
+    .dir-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .6rem; }
+    .dir-list li { background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); border-radius: 10px; padding: .7rem .9rem; }
+    .dir-list a { font-weight: 700; display: block; }
+    .dir-list span { color: #94a3b8; font-size: .8rem; }
+    .dir-pager { display: flex; gap: 1rem; align-items: center; justify-content: center; margin-top: 2rem; font-size: .9rem; color: #94a3b8; }
+{% endblock %}
+{% block details %}
+        {% if items %}
+        <ul class="dir-list">
+          {%- for item in items %}
+          <li><a href="{{ item.url }}">{{ item.name }}</a>{% if item.meta %}<span>{{ item.meta }}</span>{% endif %}</li>
+          {%- endfor %}
+        </ul>
+        {% else %}
+        <p class="shell-intro">No {{ noun }} have a public profile yet.</p>
+        {% endif %}
+        {% if page_count > 1 %}
+        <nav class="dir-pager" aria-label="Pages">
+          {% if prev_page %}<a href="{{ prev_page }}" rel="prev">← Previous</a>{% endif %}
+          <span>Page {{ page_number }} of {{ page_count }}</span>
+          {% if next_page %}<a href="{{ next_page }}" rel="next">Next →</a>{% endif %}
+        </nav>
+        {% endif %}
+        <p style="margin-top:2rem"><a href="/browse{% if noun == 'clubs' %}?type=clubs{% endif %}">Search and filter {{ noun }}</a></p>
+{% endblock %}

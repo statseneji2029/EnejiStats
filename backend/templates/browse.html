@@ -1,0 +1,8 @@
+{#- Thin shell for the public browse page. Head tags, readable content and build assets come from _site_base.html (app/site_pages.py). #}
+{% extends "_site_base.html" %}
+{% block details %}
+        <ul>
+          <li><a href="/players">Directory of all players</a></li>
+          <li><a href="/clubs">Directory of all clubs</a></li>
+        </ul>
+{% endblock %}

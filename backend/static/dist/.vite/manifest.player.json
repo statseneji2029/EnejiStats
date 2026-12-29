@@ -1,0 +1,147 @@
+{
+  "_ConfirmDialog-Bd7BwqKL.js": {
+    "file": "dashboards/player/ConfirmDialog-Bd7BwqKL.js",
+    "name": "ConfirmDialog",
+    "imports": [
+      "frontend-src/dashboards/player/index.tsx"
+    ]
+  },
+  "_Contracts-Cnaxc6be.js": {
+    "file": "dashboards/player/Contracts-Cnaxc6be.js",
+    "name": "Contracts",
+    "imports": [
+      "frontend-src/dashboards/player/index.tsx",
+      "_ConfirmDialog-Bd7BwqKL.js"
+    ]
+  },
+  "_MatrixCard-BAk6xEmM.js": {
+    "file": "dashboards/player/MatrixCard-BAk6xEmM.js",
+    "name": "MatrixCard",
+    "imports": [
+      "frontend-src/dashboards/player/index.tsx"
+    ]
+  },
+  "_PendingPayments-!~{00d}~.js": {
+    "file": "dashboards/player/PendingPayments-BwzWT8gv.css",
+    "src": "_PendingPayments-!~{00d}~.js"
+  },
+  "_PendingPayments-C04eiRvt.js": {
+    "file": "dashboards/player/PendingPayments-C04eiRvt.js",
+    "name": "PendingPayments",
+    "imports": [
+      "frontend-src/dashboards/player/index.tsx"
+    ],
+    "css": [
+      "dashboards/player/PendingPayments-BwzWT8gv.css"
+    ]
+  },
+  "frontend-src/dashboards/player/components/PaymentWizard.tsx": {
+    "file": "dashboards/player/PaymentWizard-vGcdRCW8.js",
+    "name": "PaymentWizard",
+    "src": "frontend-src/dashboards/player/components/PaymentWizard.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/player/index.tsx"
+    ],
+    "css": [
+      "dashboards/player/PaymentWizard-DLKkqN1_.css"
+    ]
+  },
+  "frontend-src/dashboards/player/index.tsx": {
+    "file": "dashboards/player/player-BViyu3UM.js",
+    "name": "player",
+    "src": "frontend-src/dashboards/player/index.tsx",
+    "isEntry": true,
+    "dynamicImports": [
+      "frontend-src/dashboards/player/tabs/ProfileTab.tsx",
+      "frontend-src/dashboards/player/tabs/StatsTab.tsx",
+      "frontend-src/dashboards/player/tabs/MatchCentreTab.tsx",
+      "frontend-src/dashboards/player/tabs/CareerTab.tsx",
+      "frontend-src/dashboards/player/tabs/TokensTab.tsx",
+      "frontend-src/dashboards/player/tabs/NotificationsTab.tsx",
+      "frontend-src/dashboards/player/tabs/AccountTab.tsx",
+      "frontend-src/dashboards/player/components/PaymentWizard.tsx"
+    ],
+    "css": [
+      "dashboards/player/player-CDhWDOZj.css"
+    ]
+  },
+  "frontend-src/dashboards/player/tabs/AccountTab.tsx": {
+    "file": "dashboards/player/AccountTab-ZpYjMpOR.js",
+    "name": "AccountTab",
+    "src": "frontend-src/dashboards/player/tabs/AccountTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/player/index.tsx",
+      "_ConfirmDialog-Bd7BwqKL.js"
+    ]
+  },
+  "frontend-src/dashboards/player/tabs/CareerTab.tsx": {
+    "file": "dashboards/player/CareerTab-dNVoUz8N.js",
+    "name": "CareerTab",
+    "src": "frontend-src/dashboards/player/tabs/CareerTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/player/index.tsx",
+      "_Contracts-Cnaxc6be.js",
+      "_ConfirmDialog-Bd7BwqKL.js"
+    ]
+  },
+  "frontend-src/dashboards/player/tabs/MatchCentreTab.tsx": {
+    "file": "dashboards/player/MatchCentreTab-CY2MImHa.js",
+    "name": "MatchCentreTab",
+    "src": "frontend-src/dashboards/player/tabs/MatchCentreTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/player/index.tsx",
+      "_MatrixCard-BAk6xEmM.js"
+    ],
+    "css": [
+      "dashboards/player/MatchCentreTab-BCMNMSk0.css"
+    ]
+  },
+  "frontend-src/dashboards/player/tabs/NotificationsTab.tsx": {
+    "file": "dashboards/player/NotificationsTab-Bg1qcY2Z.js",
+    "name": "NotificationsTab",
+    "src": "frontend-src/dashboards/player/tabs/NotificationsTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/player/index.tsx",
+      "_Contracts-Cnaxc6be.js",
+      "_PendingPayments-C04eiRvt.js",
+      "_ConfirmDialog-Bd7BwqKL.js"
+    ]
+  },
+  "frontend-src/dashboards/player/tabs/ProfileTab.tsx": {
+    "file": "dashboards/player/ProfileTab-B2WVB2_3.js",
+    "name": "ProfileTab",
+    "src": "frontend-src/dashboards/player/tabs/ProfileTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/player/index.tsx",
+      "_MatrixCard-BAk6xEmM.js"
+    ]
+  },
+  "frontend-src/dashboards/player/tabs/StatsTab.tsx": {
+    "file": "dashboards/player/StatsTab-ClhpFr6Z.js",
+    "name": "StatsTab",
+    "src": "frontend-src/dashboards/player/tabs/StatsTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/player/index.tsx"
+    ],
+    "css": [
+      "dashboards/player/StatsTab-C9sXfYCt.css"
+    ]
+  },
+  "frontend-src/dashboards/player/tabs/TokensTab.tsx": {
+    "file": "dashboards/player/TokensTab-DPyE6xb0.js",
+    "name": "TokensTab",
+    "src": "frontend-src/dashboards/player/tabs/TokensTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/player/index.tsx",
+      "_PendingPayments-C04eiRvt.js"
+    ]
+  }
+}

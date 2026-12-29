@@ -1,0 +1,109 @@
+{
+  "_CataloguePicker-!~{009}~.js": {
+    "file": "dashboards/content-manager/CataloguePicker-DQIT9UiL.css",
+    "src": "_CataloguePicker-!~{009}~.js"
+  },
+  "_CataloguePicker-CNmyLiE-.js": {
+    "file": "dashboards/content-manager/CataloguePicker-CNmyLiE-.js",
+    "name": "CataloguePicker",
+    "imports": [
+      "frontend-src/dashboards/content-manager/index.tsx"
+    ],
+    "css": [
+      "dashboards/content-manager/CataloguePicker-DQIT9UiL.css"
+    ]
+  },
+  "_SubTabs-8qYxJoNk.js": {
+    "file": "dashboards/content-manager/SubTabs-8qYxJoNk.js",
+    "name": "SubTabs",
+    "imports": [
+      "frontend-src/dashboards/content-manager/index.tsx"
+    ]
+  },
+  "frontend-src/dashboards/content-manager/index.tsx": {
+    "file": "dashboards/content-manager/content-manager-CVqwYiHq.js",
+    "name": "content-manager",
+    "src": "frontend-src/dashboards/content-manager/index.tsx",
+    "isEntry": true,
+    "dynamicImports": [
+      "frontend-src/dashboards/content-manager/tabs/OverviewTab.tsx",
+      "frontend-src/dashboards/content-manager/tabs/PortfolioTab.tsx",
+      "frontend-src/dashboards/content-manager/tabs/DiscoverTab.tsx",
+      "frontend-src/dashboards/content-manager/tabs/MatchCentreTab.tsx",
+      "frontend-src/dashboards/content-manager/tabs/AgreementsTab.tsx",
+      "frontend-src/dashboards/content-manager/tabs/SocialTab.tsx",
+      "frontend-src/dashboards/content-manager/tabs/NotificationsTab.tsx"
+    ],
+    "css": [
+      "dashboards/content-manager/content-manager-DYxWPJKq.css"
+    ]
+  },
+  "frontend-src/dashboards/content-manager/tabs/AgreementsTab.tsx": {
+    "file": "dashboards/content-manager/AgreementsTab-BLa04c1s.js",
+    "name": "AgreementsTab",
+    "src": "frontend-src/dashboards/content-manager/tabs/AgreementsTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/content-manager/index.tsx",
+      "_SubTabs-8qYxJoNk.js"
+    ]
+  },
+  "frontend-src/dashboards/content-manager/tabs/DiscoverTab.tsx": {
+    "file": "dashboards/content-manager/DiscoverTab-D9QRvxir.js",
+    "name": "DiscoverTab",
+    "src": "frontend-src/dashboards/content-manager/tabs/DiscoverTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/content-manager/index.tsx",
+      "_CataloguePicker-CNmyLiE-.js"
+    ]
+  },
+  "frontend-src/dashboards/content-manager/tabs/MatchCentreTab.tsx": {
+    "file": "dashboards/content-manager/MatchCentreTab-DqAruuTx.js",
+    "name": "MatchCentreTab",
+    "src": "frontend-src/dashboards/content-manager/tabs/MatchCentreTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/content-manager/index.tsx",
+      "_SubTabs-8qYxJoNk.js",
+      "_CataloguePicker-CNmyLiE-.js"
+    ]
+  },
+  "frontend-src/dashboards/content-manager/tabs/NotificationsTab.tsx": {
+    "file": "dashboards/content-manager/NotificationsTab-DfzzJEcE.js",
+    "name": "NotificationsTab",
+    "src": "frontend-src/dashboards/content-manager/tabs/NotificationsTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/content-manager/index.tsx",
+      "_SubTabs-8qYxJoNk.js"
+    ]
+  },
+  "frontend-src/dashboards/content-manager/tabs/OverviewTab.tsx": {
+    "file": "dashboards/content-manager/OverviewTab-CQ9hLkE0.js",
+    "name": "OverviewTab",
+    "src": "frontend-src/dashboards/content-manager/tabs/OverviewTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/content-manager/index.tsx"
+    ]
+  },
+  "frontend-src/dashboards/content-manager/tabs/PortfolioTab.tsx": {
+    "file": "dashboards/content-manager/PortfolioTab-DujGjaLG.js",
+    "name": "PortfolioTab",
+    "src": "frontend-src/dashboards/content-manager/tabs/PortfolioTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/content-manager/index.tsx"
+    ]
+  },
+  "frontend-src/dashboards/content-manager/tabs/SocialTab.tsx": {
+    "file": "dashboards/content-manager/SocialTab-Da5JYPwy.js",
+    "name": "SocialTab",
+    "src": "frontend-src/dashboards/content-manager/tabs/SocialTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/content-manager/index.tsx"
+    ]
+  }
+}

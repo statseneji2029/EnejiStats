@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payment confirmation — EnejiStats</title>
+<meta name="robots" content="noindex,nofollow"/>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
+main{width:min(560px,100%);background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:30px;box-shadow:0 16px 50px #10204012}
+.logo{font-weight:900;color:#004aad;letter-spacing:.04em}h1{font-size:1.5rem;margin:18px 0 8px}p{color:#64748b;line-height:1.6}.status{padding:14px;border-radius:10px;background:#eff6ff;color:#1d4ed8;margin:18px 0;font-weight:650}.ref{font-family:ui-monospace,monospace;overflow-wrap:anywhere}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}a{display:inline-block;padding:11px 16px;border-radius:9px;background:#004aad;color:#fff;text-decoration:none;font-weight:700}a.secondary{background:#eef2f7;color:#243047}button{font:inherit;padding:11px 16px;border-radius:9px;border:0;background:#004aad;color:#fff;font-weight:700;cursor:pointer}button.danger{background:#fff;color:#b91c1c;border:1.5px solid #fecaca}button:disabled{opacity:.6;cursor:not-allowed}button:focus-visible,a:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}.hint{font-size:.82rem;margin:10px 0 0}[hidden]{display:none!important}
+</style></head>
+<body><main>
+<div class="logo">ENEJISTATS</div>
+<h1>Confirming your payment</h1>
+<p id="intro">We are checking the transaction directly with your selected payment provider. Please keep this page open.</p>
+<div class="status" id="status" role="status">Verifying payment…</div>
+<p>Payment reference: <span class="ref" id="reference">—</span></p>
+<div class="actions" id="intent-actions" hidden>
+  <button type="button" id="continue-btn">Continue payment</button>
+  <button type="button" class="danger" id="cancel-btn">Cancel payment completely</button>
+</div>
+<p class="hint" id="intent-hint" hidden>Continue returns you to the checkout. Cancelling removes this payment from your account completely; nothing is charged. A checkout left unfinished is cancelled automatically.</p>
+<div class="actions"><a href="/">Return to dashboard</a><a class="secondary" href="/pricing">View pricing</a></div>
+</main>
+<script>
+(function(){
+  'use strict';
+  var params=new URLSearchParams(location.search);
+  var gateway=(params.get('gateway')||'').toLowerCase();
+  var reference=params.get('reference')||params.get('tx_ref')||'';
+  var transactionId=params.get('transaction_id')||'';
+  var statusEl=document.getElementById('status');
+  var actions=document.getElementById('intent-actions');
+  var hint=document.getElementById('intent-hint');
+  var continueBtn=document.getElementById('continue-btn');
+  var cancelBtn=document.getElementById('cancel-btn');
+  document.getElementById('reference').textContent=reference||'Not supplied';
+  function show(message,ok){statusEl.textContent=message;statusEl.style.background=ok?'#ecfdf5':'#fff7ed';statusEl.style.color=ok?'#047857':'#9a3412';}
+  /* An unfinished payment is never left dangling: the customer continues it or cancels it completely. */
+  function offer(canResume,canCancel){
+    continueBtn.hidden=!canResume;cancelBtn.hidden=!canCancel;
+    actions.hidden=hint.hidden=!(canResume||canCancel);
+  }
+  function busy(on){continueBtn.disabled=cancelBtn.disabled=on;}
+  var token='';try{token=localStorage.getItem('enejistats_token')||'';}catch(e){}
+  function call(path,body){
+    var headers={'Content-Type':'application/json','Accept':'application/json'};
+    if(token)headers.Authorization='Bearer '+token;
+    return fetch(path,{method:'POST',credentials:'include',headers:headers,body:JSON.stringify(body||{})})
+      .then(function(r){return r.json().catch(function(){return {};}).then(function(d){
+        if(!r.ok)throw new Error((typeof d.detail==='string'&&d.detail)||d.message||'The request could not be completed.');
+        return d;});});
+  }
+  var intentPath='/api/payment/intents/'+encodeURIComponent(reference);
+  continueBtn.addEventListener('click',function(){
+    busy(true);show('Reopening your payment…',true);
+    call(intentPath+'/resume').then(function(d){
+      if(d.action==='redirect'&&d.checkout_url){location.assign(d.checkout_url);return;}
+      busy(false);
+      if(d.action==='settled'){offer(false,false);show(d.message||'This payment has already been confirmed.',true);return;}
+      offer(false,false);
+      show(d.action==='restart'
+        ?'That checkout page has expired and nothing was charged. Return to your dashboard to start the payment again.'
+        :(d.message||'Return to your dashboard to continue this payment.'),false);
+    }).catch(function(e){busy(false);show(e.message,false);});
+  });
+  cancelBtn.addEventListener('click',function(){
+    if(!window.confirm('Cancel this payment completely? It will be removed from your account and nothing will be charged.'))return;
+    busy(true);show('Cancelling your payment…',false);
+    call(intentPath+'/cancel').then(function(d){
+      busy(false);offer(false,false);
+      show(d.message||'Payment cancelled. Nothing was charged and it has been removed from your account.',true);
+    }).catch(function(e){busy(false);show(e.message,false);});
+  });
+
+  if(!reference){show('A payment reference was not returned. Please contact EnejiStats support before attempting another payment.',false);return;}
+  if(params.get('cancelled')==='1'||params.get('status')==='cancelled'){
+    document.querySelector('h1').textContent='Payment not completed';
+    document.getElementById('intro').textContent='You left the checkout before paying. Choose what to do with this payment.';
+    show('Checkout was not completed. No payment has been confirmed.',false);
+    offer(true,true);return;
+  }
+  var endpoint=gateway==='opay'?'/api/payment/opay/verify':'/api/payment/flutterwave/verify';
+  var body=gateway==='opay'?{reference:reference}:{reference:reference,transaction_id:transactionId};
+  if(gateway!=='opay'&&!transactionId){
+    show('The checkout did not return a completed transaction. No payment has been confirmed.',false);
+    offer(true,true);return;
+  }
+  call(endpoint,body)
+    .then(function(d){
+      if(d.verified){offer(false,false);show((d.already_processed||(d.settlement&&d.settlement.already_processed))?'This payment has already been processed.':(d.message||'Payment verified successfully. Your EnejiStats account has been activated.'),true);}
+      else{show(d.message||'The provider has not confirmed a successful matching payment. If you were charged, contact support with this reference.',false);offer(d.can_resume!==false,d.can_cancel!==false);}
+    })
+    .catch(function(e){show(e.message||'Payment verification could not be completed. Please retry or contact support.',false);});
+})();
+</script></body></html>

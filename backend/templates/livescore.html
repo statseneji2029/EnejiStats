@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Live Football Scores, Fixtures and Results — EnejiStats</title>
+  <meta name="description" content="Live football scores, fixtures and results tracked on the pitch by EnejiStats Data Collection Officers."/>
+  <meta name="theme-color" content="#162060"/>
+  <meta name="robots" content="index,follow,max-image-preview:large"/>
+  <link rel="canonical" href="https://enejistats.onrender.com/livescore"/>
+  <meta property="og:site_name" content="EnejiStats"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="Live Football Scores, Fixtures and Results — EnejiStats"/>
+  <meta property="og:description" content="Live football scores, fixtures and results tracked on the pitch by EnejiStats Data Collection Officers."/>
+  <meta property="og:image" content="https://enejistats.onrender.com/static/images/eneji-stats-branding.png"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="stylesheet" href="/static/css/live-pages.css?v=1"/>
+</head>
+<body>
+  <a class="sr-only" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-stripe"></div>
+    <div class="header-inner">
+      <a href="/" aria-label="EnejiStats home"><img src="/static/images/eneji-stats-branding.png" alt="EnejiStats"/></a>
+      <button type="button" class="nav-toggle" id="navToggle" aria-controls="siteNav" aria-expanded="false" aria-label="Menu"><i class="fas fa-bars" aria-hidden="true"></i></button>
+      <nav class="nav" id="siteNav" aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+        <a href="/livescore" class="active">Livescore</a>
+        <a href="/browse">Browse</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/competitions">Competitions</a>
+        <a href="/contact">Contact</a>
+        <a href="/register" class="btn-nav">Register / Sign In</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="container page-head__row">
+        <div>
+          <div class="eyebrow">Tracked live from the touchline</div>
+          <h1>Livescore</h1>
+          <p>Scores, fixtures and results recorded on the pitch by EnejiStats Data Collection Officers.</p>
+        </div>
+        <span class="feed" id="feed" role="status"><i aria-hidden="true"></i><span id="feedText">Connecting</span></span>
+      </div>
+    </section>
+    <div class="container">
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Filter matches" id="filters"></div>
+        <div class="datebar">
+          <button type="button" id="prevDay" aria-label="Previous day"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+          <label class="sr-only" for="day">Match date</label>
+          <input type="date" id="day"/>
+          <button type="button" id="nextDay" aria-label="Next day"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <label class="sr-only" for="q">Search team or competition</label>
+        <input class="search" id="q" type="search" placeholder="Search team or competition" autocomplete="off"/>
+      </div>
+      <div id="list" aria-live="polite">__SSR__</div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>© <span id="year"></span> EnejiStats · Africa's Football Intelligence Platform</span>
+      <span><a href="/terms-privacy">Terms</a> · <a href="/privacy-terms">Privacy</a> · <a href="/contact">Contact</a></span>
+    </div>
+  </footer>
+  <script src="/static/js/live-common.js?v=2"></script>
+  <script>
+  (function () {
+    'use strict';
+    var L = window.EnejiLive, esc = L.esc;
+    var state = { date: L.localDate(), filter: 'all', query: '', matches: [], loaded: false, error: '', flash: {} };
+    var FILTERS = [['all', 'All'], ['live', 'Live'], ['finished', 'Results'], ['scheduled', 'Fixtures']];
+    var list = document.getElementById('list'), dayInput = document.getElementById('day');
+    var requestNo = 0, pollTimer = null, socketUp = false;
+
+    function bucket(m) { return L.isLive(m) ? 'live' : m.status === 'finished' ? 'finished' : 'scheduled'; }
+    function setFeed(kind, text) { var el = document.getElementById('feed'); el.className = 'feed ' + kind; document.getElementById('feedText').textContent = text; }
+
+    function renderFilters() {
+      var counts = { all: state.matches.length, live: 0, finished: 0, scheduled: 0 };
+      state.matches.forEach(function (m) { counts[bucket(m)] += 1; });
+      document.getElementById('filters').innerHTML = FILTERS.map(function (f) {
+        return '<button type="button" data-filter="' + f[0] + '" aria-pressed="' + (state.filter === f[0]) + '">' + f[1] + '<span class="n">' + counts[f[0]] + '</span></button>';
+      }).join('');
+    }
+    function card(m) {
+      var live = L.isLive(m), started = live || m.status === 'finished';
+      var reds = m.red_cards || {};
+      function team(name, score, red) {
+        return '<div class="match__team"><span>' + esc(name || 'TBC') + (L.num(red) ? '<i class="rc" title="Red card"></i>' : '') + '</span><span class="match__score">' + (started ? L.num(score) : '–') + '</span></div>';
+      }
+      var meta = [m.venue, m.match_type || m.category].filter(Boolean).map(esc).join(' · ');
+      var q = L.matchUrl(m);
+      return '<a class="match' + (live ? ' is-live' : '') + (state.flash[m.match_id] ? ' flash' : '') + '" href="' + q + '" data-id="' + esc(m.match_id) + '">' +
+        '<div class="match__state' + (live ? ' is-live' : '') + '"><b data-clock="' + esc(m.match_id) + '">' + esc(L.stateLabel(m)) + '</b>' + (live ? 'LIVE' : m.status === 'finished' ? 'Full time' : esc(m.match_date === state.date ? 'Today' : '')) + '</div>' +
+        '<div class="match__teams">' + team(m.home_team, m.home_score, reds.home) + team(m.away_team, m.away_score, reds.away) +
+        (meta || m.tracked ? '<div class="match__meta">' + meta + (m.tracked && started ? '<span class="match__badge">Tracked</span>' : '') + '</div>' : '') + '</div>' +
+        '<span class="match__go">Match report <i class="fas fa-chevron-right" aria-hidden="true"></i></span></a>';
+    }
+    function render() {
+      renderFilters();
+      if (!state.loaded) return;
+      if (state.error && !state.matches.length) {
+        list.innerHTML = '<div class="empty"><strong>Scores could not be loaded</strong>' + esc(state.error) + '<br/><button type="button" class="btn" id="retry"><i class="fas fa-rotate-right" aria-hidden="true"></i> Try again</button></div>';
+        return;
+      }
+      var term = state.query.trim().toLowerCase();
+      var rows = state.matches.filter(function (m) {
+        if (state.filter !== 'all' && bucket(m) !== state.filter) return false;
+        return !term || [m.home_team, m.away_team, m.competition, m.venue].join(' ').toLowerCase().indexOf(term) !== -1;
+      });
+      if (!rows.length) {
+        var none = state.matches.length ? 'No matches fit this filter' : 'No matches on ' + L.prettyDate(state.date);
+        var hint = state.matches.length ? 'Try another filter or clear the search.' : 'Matches appear here as soon as they are scheduled and assigned for tracking.';
+        list.innerHTML = '<div class="empty"><strong>' + esc(none) + '</strong>' + esc(hint) + '</div>';
+        return;
+      }
+      var order = { live: 0, scheduled: 1, finished: 2 };
+      rows.sort(function (a, b) { return order[bucket(a)] - order[bucket(b)] || String(a.match_time || '').localeCompare(String(b.match_time || '')); });
+      var groups = {}, names = [];
+      rows.forEach(function (m) { var key = m.competition || 'Other matches'; if (!groups[key]) { groups[key] = []; names.push(key); } groups[key].push(m); });
+      list.innerHTML = names.map(function (name) {
+        var g = groups[name], country = g[0].country || '';
+        return '<section class="group"><div class="group__head"><h2>' + esc(name) + '</h2><span>' + esc(country) + (country ? ' · ' : '') + g.length + (g.length === 1 ? ' match' : ' matches') + '</span></div>' + g.map(card).join('') + '</section>';
+      }).join('');
+      state.flash = {};
+    }
+
+    function load(silent) {
+      var mine = ++requestNo;
+      if (!silent) { state.loaded = false; list.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>'; }
+      return L.getJson('/api/public/live/matches?date=' + encodeURIComponent(state.date)).then(function (data) {
+        if (mine !== requestNo) return;
+        state.matches = Array.isArray(data.matches) ? data.matches : [];
+        state.loaded = true; state.error = '';
+        render();
+      }).catch(function () {
+        if (mine !== requestNo) return;
+        state.loaded = true; state.error = 'Check your connection. This page retries automatically.';
+        render();
+      });
+    }
+    function upsert(match) {
+      if (!match || !match.match_id) return;
+      var index = -1;
+      state.matches.forEach(function (m, i) { if (m.match_id === match.match_id) index = i; });
+      if (index === -1) {
+        if (match.match_date !== state.date && !L.isLive(match)) return;
+        state.matches.push(match); state.flash[match.match_id] = true;
+      } else {
+        var old = state.matches[index];
+        if (L.num(match.revision) && L.num(old.revision) > L.num(match.revision)) return;   // an older update arrived late
+        if (old.home_score !== match.home_score || old.away_score !== match.away_score) state.flash[match.match_id] = true;
+        state.matches[index] = Object.assign({}, old, match);
+      }
+      render();
+    }
+    function setDate(key) { state.date = key; dayInput.value = key; history.replaceState(null, '', '?date=' + key); load(false); }
+    function shift(days) { var d = new Date(state.date + 'T12:00:00'); d.setDate(d.getDate() + days); setDate(L.localDate(d)); }
+    function poll() { clearInterval(pollTimer); pollTimer = setInterval(function () { if (!document.hidden) load(true); }, socketUp ? 60000 : 15000); }
+
+    document.getElementById('filters').addEventListener('click', function (event) {
+      var button = event.target.closest('button[data-filter]'); if (!button) return;
+      state.filter = button.getAttribute('data-filter'); render();
+    });
+    document.getElementById('q').addEventListener('input', function (event) { state.query = event.target.value; render(); });
+    document.getElementById('prevDay').addEventListener('click', function () { shift(-1); });
+    document.getElementById('nextDay').addEventListener('click', function () { shift(1); });
+    dayInput.addEventListener('change', function () { if (dayInput.value) setDate(dayInput.value); });
+    list.addEventListener('click', function (event) { if (event.target.closest('#retry')) load(false); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) load(true); });
+
+    // Running clocks tick every second without re-rendering the list.
+    setInterval(function () {
+      state.matches.forEach(function (m) {
+        if (m.status !== 'live') return;
+        var el = list.querySelector('[data-clock="' + String(m.match_id).replace(/"/g, '') + '"]');
+        if (el) el.textContent = L.stateLabel(m);
+      });
+    }, 1000);
+
+    var asked = new URLSearchParams(location.search).get('date');
+    if (asked && /^\d{4}-\d{2}-\d{2}$/.test(asked)) state.date = asked;
+    dayInput.value = state.date;
+    document.getElementById('year').textContent = new Date().getFullYear();
+    L.mountNav();
+    renderFilters();
+    load(false);
+    L.connect({
+      onUp: function () { socketUp = true; setFeed('is-live', 'Live updates on'); poll(); load(true); },
+      onDown: function () { socketUp = false; setFeed('is-down', 'Reconnecting'); poll(); },
+      onMessage: function (data) { if (data.type === 'match_update') upsert(data.match); }
+    });
+    poll();
+  })();
+  </script>
+</body>
+</html>

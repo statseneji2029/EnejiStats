@@ -1,0 +1,264 @@
+{
+  "_BgcModal-DoI616Vy.js": {
+    "file": "dashboards/scout/BgcModal-DoI616Vy.js",
+    "name": "BgcModal",
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx",
+      "_ModalDrawer-WtF9b0Nv.js",
+      "_ui-D4V6yu_B.js"
+    ]
+  },
+  "_CataloguePicker-!~{00j}~.js": {
+    "file": "dashboards/scout/CataloguePicker-DQIT9UiL.css",
+    "src": "_CataloguePicker-!~{00j}~.js"
+  },
+  "_CataloguePicker-CPxLM6tQ.js": {
+    "file": "dashboards/scout/CataloguePicker-CPxLM6tQ.js",
+    "name": "CataloguePicker",
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx",
+      "_ui-D4V6yu_B.js"
+    ],
+    "css": [
+      "dashboards/scout/CataloguePicker-DQIT9UiL.css"
+    ]
+  },
+  "_ConfirmDialog-Ca0eGN_J.js": {
+    "file": "dashboards/scout/ConfirmDialog-Ca0eGN_J.js",
+    "name": "ConfirmDialog",
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx",
+      "_ModalDrawer-WtF9b0Nv.js"
+    ]
+  },
+  "_ModalDrawer-WtF9b0Nv.js": {
+    "file": "dashboards/scout/ModalDrawer-WtF9b0Nv.js",
+    "name": "ModalDrawer",
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx"
+    ]
+  },
+  "_PendingPayments-!~{00l}~.js": {
+    "file": "dashboards/scout/PendingPayments-BwzWT8gv.css",
+    "src": "_PendingPayments-!~{00l}~.js"
+  },
+  "_PendingPayments-C8TecM98.js": {
+    "file": "dashboards/scout/PendingPayments-C8TecM98.js",
+    "name": "PendingPayments",
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx"
+    ],
+    "css": [
+      "dashboards/scout/PendingPayments-BwzWT8gv.css"
+    ]
+  },
+  "_PlayerCard-zzglPOjr.js": {
+    "file": "dashboards/scout/PlayerCard-zzglPOjr.js",
+    "name": "PlayerCard",
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx",
+      "_ui-D4V6yu_B.js"
+    ]
+  },
+  "_PlayerSheet-!~{00c}~.js": {
+    "file": "dashboards/scout/PlayerSheet-tkmxPp6j.css",
+    "src": "_PlayerSheet-!~{00c}~.js"
+  },
+  "_PlayerSheet-C8RB4TpW.js": {
+    "file": "dashboards/scout/PlayerSheet-C8RB4TpW.js",
+    "name": "PlayerSheet",
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx",
+      "_BgcModal-DoI616Vy.js",
+      "_ModalDrawer-WtF9b0Nv.js",
+      "_ReportModal-opfMZ0Tp.js",
+      "_useLoad-DShhjboN.js",
+      "_ui-D4V6yu_B.js"
+    ],
+    "css": [
+      "dashboards/scout/PlayerSheet-tkmxPp6j.css"
+    ]
+  },
+  "_ReportModal-opfMZ0Tp.js": {
+    "file": "dashboards/scout/ReportModal-opfMZ0Tp.js",
+    "name": "ReportModal",
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx",
+      "_ModalDrawer-WtF9b0Nv.js",
+      "_ui-D4V6yu_B.js"
+    ]
+  },
+  "_ui-D4V6yu_B.js": {
+    "file": "dashboards/scout/ui-D4V6yu_B.js",
+    "name": "ui",
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx"
+    ]
+  },
+  "_useLoad-DShhjboN.js": {
+    "file": "dashboards/scout/useLoad-DShhjboN.js",
+    "name": "useLoad",
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx"
+    ]
+  },
+  "frontend-src/dashboards/scout/components/PaymentWizard.tsx": {
+    "file": "dashboards/scout/PaymentWizard-BPdSyh3M.js",
+    "name": "PaymentWizard",
+    "src": "frontend-src/dashboards/scout/components/PaymentWizard.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx"
+    ],
+    "css": [
+      "dashboards/scout/PaymentWizard-DLKkqN1_.css"
+    ]
+  },
+  "frontend-src/dashboards/scout/index.tsx": {
+    "file": "dashboards/scout/scout-D7UtPoO2.js",
+    "name": "scout",
+    "src": "frontend-src/dashboards/scout/index.tsx",
+    "isEntry": true,
+    "dynamicImports": [
+      "frontend-src/dashboards/scout/tabs/OverviewTab.tsx",
+      "frontend-src/dashboards/scout/tabs/PlayersTab.tsx",
+      "frontend-src/dashboards/scout/tabs/ClubsTab.tsx",
+      "frontend-src/dashboards/scout/tabs/WatchlistTab.tsx",
+      "frontend-src/dashboards/scout/tabs/CompareTab.tsx",
+      "frontend-src/dashboards/scout/tabs/ReportsTab.tsx",
+      "frontend-src/dashboards/scout/tabs/SubscriptionTab.tsx",
+      "frontend-src/dashboards/scout/tabs/NotificationsTab.tsx",
+      "frontend-src/dashboards/scout/tabs/AccountTab.tsx",
+      "frontend-src/dashboards/scout/components/PaymentWizard.tsx"
+    ],
+    "css": [
+      "dashboards/scout/scout-BM3uzK7O.css"
+    ]
+  },
+  "frontend-src/dashboards/scout/tabs/AccountTab.tsx": {
+    "file": "dashboards/scout/AccountTab-C3U3dMt2.js",
+    "name": "AccountTab",
+    "src": "frontend-src/dashboards/scout/tabs/AccountTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx",
+      "_ui-D4V6yu_B.js",
+      "_ConfirmDialog-Ca0eGN_J.js",
+      "_useLoad-DShhjboN.js",
+      "_ModalDrawer-WtF9b0Nv.js"
+    ]
+  },
+  "frontend-src/dashboards/scout/tabs/ClubsTab.tsx": {
+    "file": "dashboards/scout/ClubsTab-xdgygvZR.js",
+    "name": "ClubsTab",
+    "src": "frontend-src/dashboards/scout/tabs/ClubsTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx",
+      "_useLoad-DShhjboN.js",
+      "_BgcModal-DoI616Vy.js",
+      "_ModalDrawer-WtF9b0Nv.js",
+      "_ReportModal-opfMZ0Tp.js",
+      "_ui-D4V6yu_B.js",
+      "_CataloguePicker-CPxLM6tQ.js"
+    ]
+  },
+  "frontend-src/dashboards/scout/tabs/CompareTab.tsx": {
+    "file": "dashboards/scout/CompareTab-CO2BvKC_.js",
+    "name": "CompareTab",
+    "src": "frontend-src/dashboards/scout/tabs/CompareTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx",
+      "_ReportModal-opfMZ0Tp.js",
+      "_ui-D4V6yu_B.js",
+      "_ModalDrawer-WtF9b0Nv.js"
+    ]
+  },
+  "frontend-src/dashboards/scout/tabs/NotificationsTab.tsx": {
+    "file": "dashboards/scout/NotificationsTab-Cyh_bONj.js",
+    "name": "NotificationsTab",
+    "src": "frontend-src/dashboards/scout/tabs/NotificationsTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx",
+      "_PendingPayments-C8TecM98.js",
+      "_ui-D4V6yu_B.js",
+      "_useLoad-DShhjboN.js"
+    ]
+  },
+  "frontend-src/dashboards/scout/tabs/OverviewTab.tsx": {
+    "file": "dashboards/scout/OverviewTab-BK56Uf4I.js",
+    "name": "OverviewTab",
+    "src": "frontend-src/dashboards/scout/tabs/OverviewTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx",
+      "_PlayerSheet-C8RB4TpW.js",
+      "_ui-D4V6yu_B.js",
+      "_useLoad-DShhjboN.js",
+      "_BgcModal-DoI616Vy.js",
+      "_ModalDrawer-WtF9b0Nv.js",
+      "_ReportModal-opfMZ0Tp.js"
+    ]
+  },
+  "frontend-src/dashboards/scout/tabs/PlayersTab.tsx": {
+    "file": "dashboards/scout/PlayersTab-D74vYPs1.js",
+    "name": "PlayersTab",
+    "src": "frontend-src/dashboards/scout/tabs/PlayersTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx",
+      "_PlayerCard-zzglPOjr.js",
+      "_PlayerSheet-C8RB4TpW.js",
+      "_CataloguePicker-CPxLM6tQ.js",
+      "_ui-D4V6yu_B.js",
+      "_BgcModal-DoI616Vy.js",
+      "_ModalDrawer-WtF9b0Nv.js",
+      "_ReportModal-opfMZ0Tp.js",
+      "_useLoad-DShhjboN.js"
+    ]
+  },
+  "frontend-src/dashboards/scout/tabs/ReportsTab.tsx": {
+    "file": "dashboards/scout/ReportsTab-h_MiYQen.js",
+    "name": "ReportsTab",
+    "src": "frontend-src/dashboards/scout/tabs/ReportsTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx",
+      "_ConfirmDialog-Ca0eGN_J.js",
+      "_ModalDrawer-WtF9b0Nv.js",
+      "_ReportModal-opfMZ0Tp.js",
+      "_ui-D4V6yu_B.js",
+      "_useLoad-DShhjboN.js"
+    ]
+  },
+  "frontend-src/dashboards/scout/tabs/SubscriptionTab.tsx": {
+    "file": "dashboards/scout/SubscriptionTab-CjzOrexS.js",
+    "name": "SubscriptionTab",
+    "src": "frontend-src/dashboards/scout/tabs/SubscriptionTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx",
+      "_PendingPayments-C8TecM98.js",
+      "_ui-D4V6yu_B.js",
+      "_useLoad-DShhjboN.js"
+    ]
+  },
+  "frontend-src/dashboards/scout/tabs/WatchlistTab.tsx": {
+    "file": "dashboards/scout/WatchlistTab-xwdZZWPU.js",
+    "name": "WatchlistTab",
+    "src": "frontend-src/dashboards/scout/tabs/WatchlistTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/scout/index.tsx",
+      "_PlayerCard-zzglPOjr.js",
+      "_PlayerSheet-C8RB4TpW.js",
+      "_ReportModal-opfMZ0Tp.js",
+      "_ui-D4V6yu_B.js",
+      "_BgcModal-DoI616Vy.js",
+      "_ModalDrawer-WtF9b0Nv.js",
+      "_useLoad-DShhjboN.js"
+    ]
+  }
+}

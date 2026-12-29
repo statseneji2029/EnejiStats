@@ -1,0 +1,93 @@
+{
+  "_Conversation-28Fzr4RB.js": {
+    "file": "dashboards/cc/Conversation-28Fzr4RB.js",
+    "name": "Conversation",
+    "imports": [
+      "frontend-src/dashboards/cc/index.tsx"
+    ]
+  },
+  "_ui-CQw9TkEg.js": {
+    "file": "dashboards/cc/ui-CQw9TkEg.js",
+    "name": "ui",
+    "imports": [
+      "frontend-src/dashboards/cc/index.tsx"
+    ]
+  },
+  "_wait-BrUGrTfa.js": {
+    "file": "dashboards/cc/wait-BrUGrTfa.js",
+    "name": "wait",
+    "imports": [
+      "frontend-src/dashboards/cc/index.tsx"
+    ]
+  },
+  "frontend-src/dashboards/cc/index.tsx": {
+    "file": "dashboards/cc/cc-COB8ZbQk.js",
+    "name": "cc",
+    "src": "frontend-src/dashboards/cc/index.tsx",
+    "isEntry": true,
+    "dynamicImports": [
+      "frontend-src/dashboards/cc/tabs/DeskTab.tsx",
+      "frontend-src/dashboards/cc/tabs/QueueTab.tsx",
+      "frontend-src/dashboards/cc/tabs/ChatsTab.tsx",
+      "frontend-src/dashboards/cc/tabs/HistoryTab.tsx",
+      "frontend-src/dashboards/cc/tabs/AccountTab.tsx"
+    ],
+    "css": [
+      "dashboards/cc/cc-BbSvOPf4.css"
+    ]
+  },
+  "frontend-src/dashboards/cc/tabs/AccountTab.tsx": {
+    "file": "dashboards/cc/AccountTab-X8EqgNQP.js",
+    "name": "AccountTab",
+    "src": "frontend-src/dashboards/cc/tabs/AccountTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/cc/index.tsx",
+      "_ui-CQw9TkEg.js"
+    ]
+  },
+  "frontend-src/dashboards/cc/tabs/ChatsTab.tsx": {
+    "file": "dashboards/cc/ChatsTab-B3ubVqwO.js",
+    "name": "ChatsTab",
+    "src": "frontend-src/dashboards/cc/tabs/ChatsTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/cc/index.tsx",
+      "_Conversation-28Fzr4RB.js",
+      "_ui-CQw9TkEg.js"
+    ]
+  },
+  "frontend-src/dashboards/cc/tabs/DeskTab.tsx": {
+    "file": "dashboards/cc/DeskTab-CwvzT_RI.js",
+    "name": "DeskTab",
+    "src": "frontend-src/dashboards/cc/tabs/DeskTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/cc/index.tsx",
+      "_ui-CQw9TkEg.js",
+      "_wait-BrUGrTfa.js"
+    ]
+  },
+  "frontend-src/dashboards/cc/tabs/HistoryTab.tsx": {
+    "file": "dashboards/cc/HistoryTab-K21VeNPP.js",
+    "name": "HistoryTab",
+    "src": "frontend-src/dashboards/cc/tabs/HistoryTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/cc/index.tsx",
+      "_Conversation-28Fzr4RB.js",
+      "_ui-CQw9TkEg.js"
+    ]
+  },
+  "frontend-src/dashboards/cc/tabs/QueueTab.tsx": {
+    "file": "dashboards/cc/QueueTab-D2ACX6uz.js",
+    "name": "QueueTab",
+    "src": "frontend-src/dashboards/cc/tabs/QueueTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/cc/index.tsx",
+      "_ui-CQw9TkEg.js",
+      "_wait-BrUGrTfa.js"
+    ]
+  }
+}

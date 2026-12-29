@@ -1,0 +1,27 @@
+{
+  "name": "enejistats-dashboards",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Self-contained Preact + TypeScript dashboards for EnejiStats, built by Vite into backend/static/dist and served by FastAPI.",
+  "scripts": {
+    "dev": "vite build --watch --mode development",
+    "typecheck": "tsc --noEmit",
+    "theme": "node tools/build-dark-themes.mjs",
+    "build": "node tools/build-dark-themes.mjs && tsc --noEmit && node build-dashboards.mjs"
+  },
+  "dependencies": {
+    "htm": "^3.1.1",
+    "preact": "^10.24.3"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.9.1",
+    "postcss": "^8.5.35",
+    "postcss-selector-parser": "^7.2.1",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

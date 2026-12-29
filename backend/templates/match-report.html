@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Match Report — EnejiStats</title>
+  <meta name="description" content="Live score, timeline, team statistics and lineups for this match, tracked by EnejiStats."/>
+  <meta name="theme-color" content="#162060"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="stylesheet" href="/static/css/live-pages.css?v=1"/>
+</head>
+<body>
+  <a class="sr-only" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-stripe"></div>
+    <div class="header-inner">
+      <a href="/" aria-label="EnejiStats home"><img src="/static/images/eneji-stats-branding.png" alt="EnejiStats"/></a>
+      <button type="button" class="nav-toggle" id="navToggle" aria-controls="siteNav" aria-expanded="false" aria-label="Menu"><i class="fas fa-bars" aria-hidden="true"></i></button>
+      <nav class="nav" id="siteNav" aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+        <a href="/livescore" class="active">Livescore</a>
+        <a href="/browse">Browse</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/competitions">Competitions</a>
+        <a href="/contact">Contact</a>
+        <a href="/register" class="btn-nav">Register / Sign In</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <a class="back" href="/livescore" id="back"><i class="fas fa-arrow-left" aria-hidden="true"></i> All matches</a>
+      <div id="root" aria-live="polite">__SSR__</div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>© <span id="year"></span> EnejiStats · Africa's Football Intelligence Platform</span>
+      <span><a href="/terms-privacy">Terms</a> · <a href="/privacy-terms">Privacy</a> · <a href="/contact">Contact</a></span>
+    </div>
+  </footer>
+  <script src="/static/js/live-common.js?v=2"></script>
+  <script>
+  (function () {
+    'use strict';
+    var L = window.EnejiLive, esc = L.esc, num = L.num;
+    var params = new URLSearchParams(location.search);
+    var served = window.__MATCH__ || {};      // set by the server on /matches/<id>/<name>
+    var matchId = params.get('match_id') || params.get('id') || served.id || '';
+    var root = document.getElementById('root');
+    var state = { match: null, tab: 'summary', error: '', socketUp: false, lastScore: '' };
+    var TABS = [['summary', 'Summary'], ['stats', 'Statistics'], ['lineups', 'Lineups'], ['players', 'Players']];
+    var STATS = [['shots', 'Shots'], ['shots_on_target', 'Shots on target'], ['passes', 'Passes'], ['passes_completed', 'Passes completed'], ['crosses', 'Crosses'],
+      ['corners', 'Corners'], ['tackles', 'Tackles'], ['tackles_won', 'Tackles won'], ['interceptions', 'Interceptions'], ['aerial_duels', 'Aerial duels'], ['saves', 'Saves'],
+      ['fouls', 'Fouls'], ['offsides', 'Offsides'], ['yellow_cards', 'Yellow cards'], ['red_cards', 'Red cards'], ['substitutions', 'Substitutions']];
+    var HIDDEN = { goals: 1, assists: 1, cards: 1, goals_conceded: 1, shots_faced: 1, fouls_committed: 1, crosses_completed: 1 };
+
+    function title(key) { return String(key).replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }); }
+    function query() {
+      var q = [];
+      ['home', 'away', 'date'].forEach(function (k) { var v = params.get(k) || served[k]; if (v) q.push(k + '=' + encodeURIComponent(v)); });
+      return q.length ? '?' + q.join('&') : '';
+    }
+    function statusPill(m) {
+      if (m.status === 'live') return '<span class="pill pill--live"><i aria-hidden="true"></i>Live</span><span class="board__clock" id="clock">' + esc(L.minuteLabel(m)) + '</span>';
+      if (m.status === 'half_time') return '<span class="pill pill--ht">Half time</span>';
+      if (m.status === 'finished') return '<span class="pill pill--ft">Full time</span>';
+      if (m.status === 'postponed') return '<span class="pill">Postponed</span>';
+      return '<span class="pill">Kickoff ' + esc(m.match_time ? L.prettyTime(m.match_time) : 'to be confirmed') + '</span>';
+    }
+    function board(m) {
+      var started = L.isLive(m) || m.status === 'finished';
+      var goals = { home: [], away: [] };
+      (m.scorers || []).forEach(function (s) {
+        var side = s.team;
+        if (goals[side]) goals[side].push('<li>' + esc(s.player_name || 'Goal') + ' ' + num(s.minute) + "'" + (s.type === 'penalty' ? ' (pen)' : s.type === 'own_goal' ? ' (og)' : '') + '</li>');
+      });
+      var meta = [L.prettyDate(m.match_date), m.venue, m.match_type || m.category].filter(Boolean).map(esc).join(' · ');
+      return '<section class="board"><div class="board__comp">' + esc(m.competition || 'Match') + '</div><div class="board__meta">' + meta + '</div>' +
+        '<div class="board__row"><div class="board__team board__team--home"><small>Home</small>' + esc(m.home_team || 'TBC') + '</div>' +
+        '<div class="board__score" id="score">' + (started ? num(m.home_score) + ' – ' + num(m.away_score) : 'vs') + '</div>' +
+        '<div class="board__team board__team--away"><small>Away</small>' + esc(m.away_team || 'TBC') + '</div></div>' +
+        '<div>' + statusPill(m) + '</div>' +
+        (goals.home.length || goals.away.length ? '<div class="scorers"><ul>' + goals.home.join('') + '</ul><ul>' + goals.away.join('') + '</ul></div>' : '') + '</section>';
+    }
+
+    function eventView(e) {
+      var key = e.key, who = e.player_name || '', detail = '', cls = '', icon = 'fa-circle';
+      if (key === 'goals') { cls = 'ev__ico--goal'; icon = 'fa-futbol'; who = who || 'Goal'; detail = e.type === 'penalty' ? 'Penalty' : e.type === 'own_goal' ? 'Own goal' : 'Goal'; }
+      else if (key === 'assists') { return null; }
+      else if (key === 'cards') { var red = e.type === 'red' || e.type === 'second_yellow'; cls = red ? 'ev__ico--red' : 'ev__ico--yellow'; icon = 'fa-square'; who = who || 'Card'; detail = e.type_label ? e.type_label + ' card' : 'Card'; }
+      else if (key === 'substitutions') { cls = 'ev__ico--sub'; icon = 'fa-right-left'; who = e.player_on_name || 'Substitution'; detail = e.player_off_name ? 'for ' + e.player_off_name : 'Substitution'; }
+      else { return null; }
+      return { who: who, detail: detail, cls: cls, icon: icon };
+    }
+    function summary(m) {
+      var events = (m.events || []).slice().sort(function (a, b) { return num(a.match_seconds) - num(b.match_seconds); });
+      var assists = {};
+      events.forEach(function (e) { if (e.key === 'assists' && e.player_name) assists[e.team + ':' + e.minute] = e.player_name; });
+      var rows = [], shownHalf = false;
+      events.forEach(function (e) {
+        var v = eventView(e); if (!v) return;
+        if (num(e.period) >= 2 && !shownHalf) { rows.push('<div class="ev ev--marker">Half time</div>'); shownHalf = true; }
+        if (e.key === 'goals' && assists[e.team + ':' + e.minute]) v.detail += ' · assist ' + assists[e.team + ':' + e.minute];
+        var body = '<div><strong>' + esc(v.who) + '</strong><small>' + esc(v.detail) + '</small></div>';
+        var ico = '<span class="ev__ico ' + v.cls + '"><i class="fas ' + v.icon + '" aria-hidden="true"></i></span>';
+        rows.push('<div class="ev"><div class="ev__side ev__side--home">' + (e.team === 'home' ? body + ico : '') + '</div><div class="ev__min">' + num(e.minute) + "'" + '</div><div class="ev__side">' + (e.team === 'away' ? ico + body : '') + '</div></div>');
+      });
+      if (m.status === 'finished') rows.push('<div class="ev ev--marker">Full time · ' + num(m.home_score) + ' – ' + num(m.away_score) + '</div>');
+      var empty = !m.tracked ? (m.status === 'finished' ? 'This match was not tracked live, so only the final score is available.' : 'The timeline starts when the EnejiStats Data Collection Officer kicks off the tracker.')
+        : 'No goals, cards or substitutions yet.';
+      return '<section class="panel"><h2>Match timeline</h2>' + (rows.length ? '<div class="timeline">' + rows.join('') + '</div>' : '<p class="note">' + esc(empty) + '</p>') + '</section>' + h2h(m);
+    }
+    function h2h(m) {
+      var rows = m.head_to_head || [];
+      if (!rows.length) return '';
+      return '<section class="panel"><h2>Previous meetings</h2>' + rows.map(function (r) {
+        return '<div class="pl" style="grid-template-columns:minmax(0,1fr) auto"><span>' + esc(r.home_team) + ' <strong>' + num(r.home_score) + ' – ' + num(r.away_score) + '</strong> ' + esc(r.away_team) + '</span><span class="note">' + esc(L.prettyDate(r.match_date)) + '</span></div>';
+      }).join('') + '</section>';
+    }
+    function statRow(label, home, away, suffix) {
+      var total = home + away, hw = total ? Math.round(home / total * 100) : 0, aw = total ? 100 - hw : 0;
+      return '<div class="stat"><div class="stat__row"><b>' + home + (suffix || '') + '</b><span>' + esc(label) + '</span><b>' + away + (suffix || '') + '</b></div>' +
+        '<div class="stat__bar"><div><i class="h" style="width:' + hw + '%"></i></div><div><i class="a" style="width:' + aw + '%"></i></div></div></div>';
+    }
+    function stats(m) {
+      var s = m.stats || {}, home = s.home || {}, away = s.away || {}, rows = [], used = {};
+      var pos = m.possession || {};
+      if (num(pos.home) + num(pos.away) > 0) rows.push(statRow('Possession', num(pos.home), num(pos.away), '%'));
+      STATS.forEach(function (pair) {
+        used[pair[0]] = 1;
+        if (home[pair[0]] == null && away[pair[0]] == null) return;
+        rows.push(statRow(pair[1], num(home[pair[0]]), num(away[pair[0]])));
+      });
+      Object.keys(Object.assign({}, home, away)).forEach(function (key) {
+        if (used[key] || HIDDEN[key]) return;
+        rows.push(statRow(title(key), num(home[key]), num(away[key])));
+      });
+      var head = '<div class="stat__row" style="grid-template-columns:1fr 1fr;margin-bottom:.9rem"><b style="font-family:inherit;color:var(--home)">' + esc(m.home_team) + '</b><b style="font-family:inherit;color:var(--away)">' + esc(m.away_team) + '</b></div>';
+      return '<section class="panel"><h2>Team statistics</h2>' + (rows.length ? head + rows.join('') : '<p class="note">Team statistics appear here as the match is tracked.</p>') + '</section>';
+    }
+    function marks(p) {
+      var out = '';
+      if (num(p.goals)) out += '<span title="Goals"><i class="fas fa-futbol" aria-hidden="true"></i>' + (num(p.goals) > 1 ? ' ×' + num(p.goals) : '') + '<span class="sr-only"> ' + num(p.goals) + ' goals</span></span>';
+      if (num(p.assists)) out += '<span title="Assists">A' + (num(p.assists) > 1 ? '×' + num(p.assists) : '') + '</span>';
+      if (num(p.yellow_cards)) out += '<i class="y" title="Yellow card"></i>';
+      if (num(p.red_cards)) out += '<i class="r" title="Red card"></i>';
+      if (p.sub_on_minute != null) out += '<span class="in" title="Came on">▲' + num(p.sub_on_minute) + "'</span>";
+      if (p.sub_off_minute != null) out += '<span class="out" title="Went off">▼' + num(p.sub_off_minute) + "'</span>";
+      return out;
+    }
+    function squad(m, side) {
+      var lineup = (m.lineups || {})[side], sheet = ((m.players || {})[side] || []);
+      var name = side === 'home' ? m.home_team : m.away_team;
+      if (!lineup || !((lineup.starters || []).length)) {
+        return '<section class="panel squad squad--' + side + '"><div class="squad__head"><h3>' + esc(name) + '</h3></div><p class="note">The lineup has not been submitted yet.</p></section>';
+      }
+      var byId = {}; sheet.forEach(function (p) { byId[p.player_id] = p; });
+      function row(p) {
+        var live = byId[p.player_id] || p;
+        return '<div class="pl"><span class="pl__no">' + esc(p.jersey_number || '–') + '</span><span class="pl__name">' + esc(p.player_name) + (p.player_id === lineup.captain_id ? ' <small>(C)</small>' : '') + '<small>' + esc(p.position || '') + '</small></span><span class="pl__marks">' + marks(live) + '</span></div>';
+      }
+      var subs = lineup.substitutes || [];
+      return '<section class="panel squad squad--' + side + '"><div class="squad__head"><h3>' + esc(lineup.club_name || name) + '</h3><span>' + esc(lineup.formation || '') + '</span></div>' +
+        '<div class="squad__label">Starting XI</div>' + lineup.starters.map(row).join('') +
+        (subs.length ? '<div class="squad__label">Substitutes</div>' + subs.map(row).join('') : '') + '</section>';
+    }
+    function lineups(m) { return '<div class="squads">' + squad(m, 'home') + squad(m, 'away') + '</div>'; }
+    function playerTable(m, side) {
+      var rows = ((m.players || {})[side] || []).filter(function (p) { return p.played; });
+      var name = side === 'home' ? m.home_team : m.away_team;
+      if (!rows.length) return '<section class="panel squad squad--' + side + '"><div class="squad__head"><h3>' + esc(name) + '</h3></div><p class="note">Player figures appear once the lineup is submitted and the match is tracked.</p></section>';
+      return '<section class="panel squad squad--' + side + '"><div class="squad__head"><h3>' + esc(name) + '</h3></div><div class="pt-wrap"><table class="pt"><thead><tr><th scope="col">Player</th><th scope="col">Min</th><th scope="col">Goals</th><th scope="col">Assists</th><th scope="col">Yellow</th><th scope="col">Red</th></tr></thead><tbody>' +
+        rows.map(function (p) { return '<tr><td>' + esc(p.jersey_number ? p.jersey_number + '. ' : '') + esc(p.player_name) + '</td><td>' + num(p.minutes) + '</td><td>' + num(p.goals) + '</td><td>' + num(p.assists) + '</td><td>' + num(p.yellow_cards) + '</td><td>' + num(p.red_cards) + '</td></tr>'; }).join('') +
+        '</tbody></table></div></section>';
+    }
+    function players(m) { return '<div class="squads">' + playerTable(m, 'home') + playerTable(m, 'away') + '</div>'; }
+
+    function render() {
+      var m = state.match;
+      if (!m) {
+        root.innerHTML = '<div class="empty"><strong>' + esc(state.error || 'Match not found') + '</strong>' + (matchId ? 'It may have been removed, or the link is incomplete.' : 'Open a match from the Livescore page.') +
+          '<br/><a class="btn" href="/livescore"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Livescore</a>' + (matchId && state.retry ? ' <button type="button" class="btn btn--ghost" id="retry">Try again</button>' : '') + '</div>';
+        return;
+      }
+      // Same wording as the title the server sends (app/seo_matches.py), so search engines see one title.
+      document.title = (m.home_team || 'Home') + ' ' + (L.isLive(m) || m.status === 'finished' ? num(m.home_score) + '–' + num(m.away_score) : 'vs') + ' ' + (m.away_team || 'Away') +
+        (L.isLive(m) ? ' — Live Score' : m.status === 'finished' ? ' — Match Result' : ' — Fixture') + ' | EnejiStats';
+      var body = state.tab === 'stats' ? stats(m) : state.tab === 'lineups' ? lineups(m) : state.tab === 'players' ? players(m) : summary(m);
+      root.innerHTML = '<h1 class="sr-only">' + esc(m.home_team || 'Home') + ' vs ' + esc(m.away_team || 'Away') + '</h1>' + board(m) +
+        '<div class="tabs" role="tablist" aria-label="Match report sections">' + TABS.map(function (t) {
+          return '<button type="button" role="tab" id="tab-' + t[0] + '" data-tab="' + t[0] + '" aria-selected="' + (state.tab === t[0]) + '" tabindex="' + (state.tab === t[0] ? 0 : -1) + '">' + t[1] + '</button>';
+        }).join('') + '</div><div role="tabpanel" aria-labelledby="tab-' + state.tab + '">' + body + '</div>';
+      var score = num(m.home_score) + '-' + num(m.away_score);
+      if (state.lastScore && state.lastScore !== score) { var el = document.getElementById('score'); if (el) el.classList.add('flash'); }
+      state.lastScore = score;
+      if (m.match_date) document.getElementById('back').href = '/livescore?date=' + encodeURIComponent(m.match_date);
+    }
+    function accept(match) {
+      if (!match) return;
+      var old = state.match;
+      if (old && num(match.revision) && num(old.revision) > num(match.revision)) return;   // an older update arrived late
+      state.match = old ? Object.assign({}, old, match) : match;
+      render();
+    }
+    function load(silent) {
+      if (!matchId) { state.error = 'No match selected'; render(); return Promise.resolve(); }
+      return L.getJson('/api/public/live/matches/' + encodeURIComponent(matchId) + query()).then(function (data) {
+        state.error = ''; state.retry = false;
+        state.match = data.match || null; render();
+      }).catch(function (error) {
+        if (silent && state.match) return;
+        state.match = null; state.retry = error.status !== 404;
+        state.error = error.status === 404 ? 'Match not found' : 'The match report could not be loaded';
+        render();
+      });
+    }
+
+    root.addEventListener('click', function (event) {
+      var tab = event.target.closest('button[data-tab]');
+      if (tab) { state.tab = tab.getAttribute('data-tab'); render(); var el = document.getElementById('tab-' + state.tab); if (el) el.focus(); return; }
+      if (event.target.closest('#retry')) load(false);
+    });
+    root.addEventListener('keydown', function (event) {
+      if (!event.target.closest('[role="tab"]') || (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft')) return;
+      var index = TABS.map(function (t) { return t[0]; }).indexOf(state.tab);
+      state.tab = TABS[(index + (event.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length][0];
+      render(); document.getElementById('tab-' + state.tab).focus();
+    });
+    setInterval(function () {
+      var m = state.match, el = document.getElementById('clock');
+      if (m && el && m.status === 'live') el.textContent = L.minuteLabel(m);
+    }, 1000);
+    setInterval(function () {
+      var m = state.match;
+      if (document.hidden || !matchId) return;
+      if (!state.socketUp || (m && m.status !== 'finished')) load(true);
+    }, 20000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) load(true); });
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+    L.mountNav();
+    load(false).then(function () {
+      if (!matchId) return;
+      L.connect({
+        matchId: (state.match && state.match.match_id) || matchId,
+        onUp: function () { state.socketUp = true; load(true); },
+        onDown: function () { state.socketUp = false; },
+        onMessage: function (data) {
+          var id = state.match && state.match.match_id;
+          if (!data.match || (id && data.match.match_id !== id)) return;
+          if (data.type === 'match_detail' || data.type === 'match_update') accept(data.match);
+        }
+      });
+    });
+  })();
+  </script>
+</body>
+</html>

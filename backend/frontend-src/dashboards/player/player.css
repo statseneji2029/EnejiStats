@@ -1,0 +1,201 @@
+/* EnejiStats Player Dashboard — shell primitives.
+   Loader, brand mark, accessibility helpers and the small set of classes
+   the Preact components add on top of styles/dashboard.css. */
+
+/* ── Accessibility helpers ─────────────────────────────────── */
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.pd-tab[hidden] { display: none !important; }
+.pd-page:focus { outline: none; }
+.pd-core .skip-link { position: fixed; top: -60px; left: 12px; z-index: 5000; background: #fff; color: var(--primary); font-weight: 800; padding: 0.6rem 1rem; border-radius: 0 0 8px 8px; box-shadow: var(--shadow); transition: top 0.15s ease; }
+.pd-core .skip-link:focus { top: 0; }
+.pd-core :focus-visible, .pd-stats :focus-visible, .pd-mc :focus-visible, .pw-overlay :focus-visible { outline: 3px solid #f5b800; outline-offset: 2px; border-radius: 4px; }
+.pd-core .dashboard-header :focus-visible, .pd-core .sidebar :focus-visible { outline-color: #ffd700; }
+.pd-core .btn:disabled, .pd-core button:disabled { opacity: 0.6; cursor: not-allowed; }
+.pd-muted { font-size: 0.85rem; color: #64748b; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ── EnejiLoader: faded, breathing brand mark (opacity + transform only) ── */
+.eneji-loader { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.85rem; text-align: center; color: #64748b; animation: eneji-loader-in 0.28s ease-out both; }
+.eneji-loader--page { min-height: 100vh; min-height: 100dvh; }
+.eneji-loader--section { min-height: 42vh; padding: 2rem 1rem; }
+.eneji-loader--inline { padding: 1.25rem; }
+.eneji-loader__mark { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; opacity: 0.55; will-change: opacity, transform; animation: eneji-loader-breathe 1.9s ease-in-out infinite; }
+.eneji-loader__logo { width: 84px; height: 84px; object-fit: contain; }
+.eneji-loader--inline .eneji-loader__logo { width: 48px; height: 48px; }
+.eneji-loader__word { font-size: 1.35rem; font-weight: 900; letter-spacing: 3px; color: #1a4fa0; line-height: 1; }
+.eneji-loader__word span { color: #f5b800; }
+.eneji-loader__label { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.02em; }
+@keyframes eneji-loader-breathe { 0%, 100% { opacity: 0.32; transform: scale(0.97); } 50% { opacity: 0.78; transform: scale(1); } }
+@keyframes eneji-loader-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .eneji-loader, .eneji-loader__mark { animation: none; } .eneji-loader__mark { opacity: 0.6; } }
+
+/* ── Brand mark ────────────────────────────────────────────── */
+.pd-core .brand-mark { display: inline-flex; align-items: baseline; padding-top: 18px; font-weight: 900; font-size: 26px; letter-spacing: 3px; line-height: 1; color: #fff; }
+.pd-core .brand-mark span { color: #fff; font-size: inherit; }
+.pd-core .brand-mark .brand-mark__ji { position: relative; display: inline-block; }
+.pd-core .brand-mark .brand-mark__ball { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #1a4fa0 2.4px, transparent 3px), #f5b800; box-shadow: inset 0 0 0 0.6px rgba(0, 0, 0, 0.28); pointer-events: none; }
+.pd-core .brand-mark .brand-mark__gold { color: #f5b800; }
+.pd-core .sidebar-brand { line-height: 1; padding: 0.25rem 0; }
+.pd-core .header-logo .header-label { color: #fff; font-size: 0.72rem; }
+
+/* ── Blocking error screen ─────────────────────────────────── */
+.pd-blocking { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.25rem; }
+.pd-blocking .pd-blocking__card { max-width: 460px; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; }
+.pd-blocking .brand-mark, .pd-blocking .brand-mark span { color: #1a4fa0; }
+.pd-blocking .brand-mark .brand-mark__gold { color: #f5b800; }
+
+/* ── Native buttons where the old markup used clickable <div>s ── */
+.pd-core button.sidebar-nav-item { width: 100%; background: none; border: 0; border-left: 3px solid transparent; font-family: inherit; text-align: left; }
+.pd-core button.sidebar-token-widget { display: block; width: calc(100% - 2rem); color: inherit; font-family: inherit; }
+.pd-core button.contact-card-header { width: 100%; border: 0; font-family: inherit; text-align: left; }
+.pd-core button.yt-video-thumb { display: block; width: 100%; border: 0; padding: 0; }
+.pd-core .sidebar-verified { background: #1877f2; color: #fff; font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+.pd-core .tab-badge { background: #ef4444; color: #fff; border-radius: 999px; font-size: 0.6rem; padding: 0 5px; margin-left: 3px; }
+.pd-core .sub-tab-badge { color: #fff; border-radius: 999px; font-size: 0.65rem; padding: 0 6px; margin-left: 0.3rem; }
+.pd-core .sub-tab-badge--red { background: #ef4444; }
+.pd-core .sub-tab-badge--amber { background: #f59e0b; }
+.pd-core .sub-tab-btn.active .sub-tab-badge { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7); }
+.pd-core .sub-tabs { overflow-x: auto; scrollbar-width: thin; }
+.pd-core .count-pill { background: var(--primary); color: #fff; font-size: 0.68rem; padding: 1px 8px; border-radius: 999px; margin-left: 0.25rem; }
+
+/* ── Empty / error states ──────────────────────────────────── */
+.pd-core .empty-state .empty-state__hint { font-size: 0.78rem; color: #94a3b8; font-weight: 400; }
+.pd-core .empty-state .empty-state__retry { margin-top: 0.5rem; }
+.pd-core .empty-state--error i { color: #dc2626; opacity: 0.75; }
+
+/* ── Dialogs ───────────────────────────────────────────────── */
+.pd-core .modal-box:focus { outline: none; }
+.pd-core .confirm-dialog__message { font-size: 0.9rem; color: #334155; line-height: 1.55; margin-bottom: 1rem; }
+.pd-core .pd-textarea { width: 100%; padding: 0.6rem 0.85rem; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 0.875rem; font-family: var(--font); resize: vertical; }
+.pd-core .pd-textarea:focus { border-color: var(--primary); }
+@media (max-width: 560px) {
+  .pd-core .modal-overlay { align-items: flex-end; padding: 0; }
+  .pd-core .modal-box { max-height: 92vh; max-height: 92dvh; border-radius: var(--radius) var(--radius) 0 0; max-width: none !important; }
+}
+
+/* ── Forms ─────────────────────────────────────────────────── */
+.pd-core .form-label { display: block; font-size: 0.82rem; font-weight: 700; color: #374151; margin-bottom: 0.35rem; }
+.pd-core .locked-hint { color: #94a3b8; font-size: 0.72rem; font-weight: 600; }
+.pd-core input.input-locked { background: #f8fafc; color: #475569; cursor: not-allowed; border-color: #e2e8f0; }
+.pd-core .info-note { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 0.75rem; margin-bottom: 1rem; font-size: 0.82rem; color: #0369a1; }
+.pd-core .warning-note { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 0.65rem 0.85rem; margin-bottom: 0.65rem; font-size: 0.78rem; color: #92400e; }
+.pd-core .btn.btn-outline-danger { border-color: #ef4444; color: #ef4444; background: #fff; }
+.pd-core .edit-photo-preview { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); }
+.pd-core .settings-section__hint { font-size: 0.82rem; color: #64748b; margin-bottom: 0.65rem; }
+.pd-core .settings-save-row { padding: 0.85rem 0 0.35rem; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.pd-core .toggle-row__label { display: block; font-size: 0.85rem; font-weight: 600; }
+.pd-core .toggle-row__hint { display: block; font-size: 0.75rem; color: #64748b; }
+.pd-core dl.kv-grid dt, .pd-core dl.kv-grid dd { margin: 0; }
+.pd-core .filter-dates { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-size: 0.8rem; color: #64748b; }
+
+/* ── Contracts ─────────────────────────────────────────────── */
+.pd-core .contract-expiring-note { margin-top: 0.55rem; font-size: 0.82rem; background: rgba(255, 255, 255, 0.15); border-radius: 6px; padding: 0.5rem; }
+.pd-core .contract-request-dates { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; font-size: 0.82rem; color: #64748b; margin-bottom: 0.25rem; }
+.pd-core .contract-request-message { font-size: 0.82rem; color: #374151; background: #f1f5f9; border-radius: 6px; padding: 0.5rem 0.7rem; margin-bottom: 0.5rem; border-left: 3px solid var(--primary); }
+.pd-core .contract-request-message i { color: var(--primary); opacity: 0.6; margin-right: 5px; }
+.pd-core .verification-code-box { background: #fffbeb; border: 1.5px solid #fbbf24; border-radius: 8px; padding: 0.65rem 0.85rem; margin-bottom: 0.65rem; display: flex; align-items: center; gap: 0.75rem; }
+.pd-core .verification-code-box__label { font-size: 0.72rem; font-weight: 700; color: #92400e; letter-spacing: 0.04em; margin-bottom: 0.2rem; }
+.pd-core .verification-code-box__value { font-family: var(--mono); font-size: 1.15rem; font-weight: 800; letter-spacing: 0.15em; color: #1e293b; word-break: break-all; }
+.pd-core .verification-code-box__copy { background: #b45309; color: #fff; border: 0; border-radius: 7px; padding: 0.45rem 0.85rem; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background 0.2s; }
+.pd-core .verification-code-box__copy.is-copied { background: #15803d; }
+.pd-core .cm-code-box { margin-top: 0.65rem; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 0.65rem; }
+.pd-core .cm-code-box__label { display: block; font-size: 0.72rem; font-weight: 800; color: #92400e; margin-bottom: 0.35rem; }
+.pd-core .cm-code-box__input { flex: 1; min-width: 0; border: 1px solid #fbbf24; border-radius: 7px; padding: 0.5rem 0.6rem; font-family: var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* ── Competitions ──────────────────────────────────────────── */
+.pd-core .card.competitions-intro { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; margin-bottom: 1rem; padding: 1.25rem; }
+.pd-core .competitions-intro__title { font-size: 1.1rem; font-weight: 900; margin-bottom: 0.35rem; }
+.pd-core .competitions-intro__text { font-size: 0.82rem; opacity: 0.92; }
+.pd-core .competition-note { margin-top: 0.45rem; font-size: 0.8rem; padding: 0.4rem 0.65rem; border-radius: 5px; }
+.pd-core .competition-note--blue { background: #f0f9ff; color: #0369a1; }
+.pd-core .competition-note--green { background: #f0fdf4; color: #166534; }
+.pd-core .competition-note--applied { background: #dcfce7; color: #166534; font-size: 0.78rem; }
+
+/* ── Media & tokens ────────────────────────────────────────── */
+.pd-core .yt-add-form__title { font-size: 0.85rem; font-weight: 700; color: #0369a1; margin-bottom: 0.65rem; }
+.pd-core .token-uses { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.85rem; margin-top: 0.5rem; }
+.pd-core .token-use { border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem; text-align: center; }
+.pd-core .token-use__icon { font-size: 1.5rem; color: var(--primary); margin-bottom: 0.4rem; }
+.pd-core .token-use__title { font-weight: 700; font-size: 0.85rem; margin-bottom: 0.25rem; }
+.pd-core .token-use__text { font-size: 0.78rem; color: #64748b; line-height: 1.4; }
+.pd-core .token-pkg.token-pkg--static { cursor: default; }
+.pd-core .token-pkg.token-pkg--static:hover { border-color: #e2e8f0; }
+.pd-core .btn.pw-sub-card-btn { background: #fff; color: var(--primary); font-weight: 700; font-size: 0.85rem; padding: 0.55rem 1.25rem; border-radius: 8px; border: 0; cursor: pointer; }
+
+/* ── Notifications ─────────────────────────────────────────── */
+.pd-core .notif-item { cursor: default; }
+.pd-core .notif-item-main { display: flex; gap: 0.75rem; flex: 1; min-width: 0; align-items: flex-start; text-align: left; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.pd-core .notif-item-main .notif-body > span { display: block; }
+.pd-core .notif-delete { background: none; border: 0; color: #64748b; cursor: pointer; font-size: 0.78rem; padding: 0.3rem; border-radius: 4px; }
+.pd-core .notif-delete:hover { color: #dc2626; }
+
+@media print {
+  .pd-core .skip-link, .eneji-loader { display: none !important; }
+}
+
+/* ── Switches: the real checkbox covers the track so it is clickable and keyboard-focusable ── */
+.pd-core .toggle-switch { position: relative; }
+.pd-core .toggle-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.pd-core .toggle-switch input:focus-visible + .toggle-slider { outline: 3px solid #f5b800; outline-offset: 2px; }
+
+/* Units, phone numbers and social handles are shown exactly as stored (no forced capital letters). */
+.pd-core .detail-value.detail-value-raw { text-transform: none; }
+
+/* ── Account tab: danger zone (account deletion request) ── */
+.pd-core .danger-title { color: #dc2626 !important; }
+.pd-core .danger-note { display: flex; flex-direction: column; gap: .3rem; background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #dc2626; border-radius: 8px; padding: .75rem .9rem; margin-bottom: .75rem; font-size: .82rem; color: #7f1d1d; line-height: 1.5; }
+.pd-core .danger-note--info { background: #f8fafc; border-color: #e2e8f0; border-left-color: #64748b; color: #334155; }
+.pd-core .danger-note__reason { overflow-wrap: anywhere; }
+.pd-core .confirm-dialog__hint { font-size: .76rem; color: #64748b; margin-top: .3rem; }
+
+/* ── Stats locked until paid ───────────────────────────────── */
+.pd-core .dues-banner { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; background: #fffbeb; border: 1px solid #fbbf24; color: #78350f; border-radius: 10px; padding: 0.7rem 0.9rem; margin: 1rem 1rem 0; font-size: 0.85rem; }
+.pd-core .dues-banner span { flex: 1; min-width: 200px; }
+.pd-core .dues-facts { margin-bottom: 1rem; }
+.pd-core .dues-short { color: #b91c1c; font-weight: 800; }
+
+/* ── Header: light / dark theme switch ── */
+.pd-core .theme-toggle { width: 34px; height: 34px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.12); color: #fff; font-size: .9rem; cursor: pointer; transition: background .2s, transform .2s; }
+.pd-core .theme-toggle:hover { background: rgba(255,255,255,.24); }
+.pd-core .theme-toggle:focus-visible { outline: 2px solid #ffd700; outline-offset: 2px; }
+.pd-core .theme-toggle:active { transform: scale(.94); }
+@media (prefers-reduced-motion: reduce) { .pd-core .theme-toggle { transition: none; } }
+
+/* ── Time limits: countdown chips on cards, and the header list with early warnings ── */
+.countdown { display: inline-flex; align-items: center; gap: .35rem; padding: .22rem .6rem; border-radius: 999px; font-size: .76rem; font-weight: 600; line-height: 1.3; white-space: nowrap; border: 1px solid #bfdbfe; background: #eff6ff; color: #1e40af; font-variant-numeric: tabular-nums; }
+.countdown .countdown__time { font-weight: 800; }
+.countdown--compact { padding: .12rem .5rem; font-size: .72rem; }
+.countdown--soon { border-color: #fde68a; background: #fffbeb; color: #92400e; }
+.countdown--urgent { border-color: #fdba74; background: #fff7ed; color: #9a3412; }
+.countdown--critical { border-color: #fca5a5; background: #fef2f2; color: #991b1b; animation: countdown-pulse 1.2s ease-in-out infinite; }
+.countdown--over { border-color: #e2e8f0; background: #f1f5f9; color: #475569; }
+@keyframes countdown-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, .35); } 50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0); } }
+.countdown-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: .45rem 0; }
+.countdown-row__note { font-size: .78rem; color: #475569; }
+
+.pd-core .deadline-center { position: relative; flex: 0 0 auto; }
+.pd-core .deadline-chip { display: inline-flex; align-items: center; gap: .4rem; height: 34px; padding: 0 .65rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.12); color: #fff; font-size: .78rem; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; transition: background .2s; }
+.pd-core .deadline-chip:hover { background: rgba(255,255,255,.24); }
+.pd-core .deadline-chip:focus-visible { outline: 2px solid #ffd700; outline-offset: 2px; }
+.pd-core .deadline-chip__count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #ffd700; color: #1e1e2f; font-size: .68rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.pd-core .deadline-chip--soon { border-color: #fbbf24; background: rgba(251,191,36,.22); }
+.pd-core .deadline-chip--urgent { border-color: #fb923c; background: rgba(249,115,22,.35); }
+.pd-core .deadline-chip--critical { border-color: #f87171; background: #dc2626; animation: countdown-pulse 1.2s ease-in-out infinite; }
+.pd-core .deadline-panel { position: absolute; top: calc(100% + 10px); right: 0; width: min(380px, calc(100vw - 24px)); max-height: min(70vh, 520px); overflow: auto; background: #ffffff; color: #1e293b; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 18px 40px rgba(2, 6, 23, .28); z-index: 2000; text-align: left; }
+.pd-core .deadline-panel__head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .7rem .9rem; border-bottom: 1px solid #e2e8f0; font-size: .88rem; color: #0f172a; position: sticky; top: 0; background: #ffffff; }
+.pd-core .deadline-panel__close { border: 0; background: none; font-size: 1.3rem; line-height: 1; color: #64748b; cursor: pointer; padding: 0 .25rem; }
+.pd-core .deadline-list { list-style: none; margin: 0; padding: .35rem; }
+.pd-core .deadline-item { display: flex; gap: .65rem; padding: .65rem .55rem; border-radius: 8px; }
+.pd-core .deadline-item + .deadline-item { border-top: 1px solid #f1f5f9; }
+.pd-core .deadline-item__icon { flex: 0 0 30px; height: 30px; border-radius: 8px; background: #eff6ff; color: #1e40af; display: inline-flex; align-items: center; justify-content: center; font-size: .8rem; }
+.pd-core .deadline-item__body { min-width: 0; flex: 1; }
+.pd-core .deadline-item__title { font-size: .84rem; font-weight: 700; color: #0f172a; overflow-wrap: anywhere; }
+.pd-core .deadline-item__detail { font-size: .76rem; color: #475569; margin-top: .15rem; line-height: 1.45; }
+.pd-core .deadline-item__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; margin-top: .45rem; }
+.pd-core .deadline-item__open { border: 0; background: none; color: #1d4ed8; font-size: .76rem; font-weight: 700; cursor: pointer; padding: .15rem 0; }
+.pd-core .deadline-item__open:hover { text-decoration: underline; }
+@media (max-width: 520px) { .pd-core .deadline-chip__time { display: none; } .pd-core .deadline-panel { position: fixed; top: 64px; right: 12px; left: 12px; width: auto; } }
+@media (prefers-reduced-motion: reduce) { .countdown--critical, .pd-core .deadline-chip--critical { animation: none; } }

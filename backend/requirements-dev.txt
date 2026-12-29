@@ -1,0 +1,4 @@
+# Everything needed to run the test suite (python -m pytest tests) on top of the app itself.
+-r requirements.txt
+pytest==8.3.4
+mongomock-motor==0.0.34

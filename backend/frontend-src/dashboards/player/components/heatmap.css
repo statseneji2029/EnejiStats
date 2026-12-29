@@ -1,0 +1,108 @@
+/* Heatmap — self-contained styles for components/Heatmap.tsx (this dashboard's own copy). */
+.ehm { border: 1px solid #dbe4ef; border-radius: 14px; background: #fff; overflow: hidden; font-family: inherit; color: #0f172a; min-width: 0; }
+.ehm *, .ehm *::before, .ehm *::after { box-sizing: border-box; }
+.ehm-head { width: 100%; display: flex; align-items: center; gap: .7rem; padding: .75rem .9rem; border: 0; background: linear-gradient(180deg, #f8fbff, #f1f6fd); cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.ehm-head:focus-visible, .ehm button:focus-visible, .ehm select:focus-visible { outline: 3px solid #f5b800; outline-offset: 2px; }
+.ehm-head__icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #f97316, #dc2626); color: #fff; font-size: .9rem; }
+.ehm-head__copy { flex: 1; min-width: 0; }
+.ehm-head__title { display: block; font-size: .86rem; font-weight: 800; letter-spacing: .01em; }
+.ehm-head__meta { display: block; font-size: .72rem; color: #64748b; margin-top: .1rem; overflow-wrap: anywhere; }
+.ehm-head__chevron { color: #64748b; font-size: .8rem; }
+.ehm-body { padding: .85rem .9rem 1rem; border-top: 1px solid #e2e8f0; }
+.ehm-empty { display: flex; align-items: center; justify-content: center; gap: .5rem; padding: 1.4rem .5rem; color: #64748b; font-size: .84rem; text-align: center; margin: 0; list-style: none; }
+
+.ehm-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .8rem; }
+.ehm-tabs { display: inline-flex; padding: .2rem; border-radius: 10px; background: #eef2f7; gap: .15rem; max-width: 100%; overflow-x: auto; }
+.ehm-tabs button { display: inline-flex; align-items: center; gap: .35rem; border: 0; background: transparent; border-radius: 8px; padding: .42rem .7rem; font: inherit; font-size: .76rem; font-weight: 700; color: #475569; cursor: pointer; white-space: nowrap; min-height: 34px; }
+.ehm-tabs button.is-active { background: #0f172a; color: #fff; box-shadow: 0 2px 6px rgba(15, 23, 42, .25); }
+.ehm-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-width: 0; }
+.ehm-filters select { border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; padding: .38rem .55rem; font: inherit; font-size: .76rem; color: #334155; min-height: 34px; max-width: 100%; }
+.ehm-chips { display: inline-flex; flex-wrap: wrap; gap: .3rem; }
+.ehm-chips button { border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 999px; padding: .32rem .7rem; font: inherit; font-size: .74rem; font-weight: 800; cursor: pointer; min-height: 32px; letter-spacing: .02em; }
+.ehm-chips button.is-on { background: #0f172a; border-color: #0f172a; color: #fff; }
+.ehm-reset { border: 0; background: none; color: #1d4ed8; font: inherit; font-size: .74rem; font-weight: 700; cursor: pointer; padding: .3rem .2rem; }
+
+.ehm-stage { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(210px, 1fr); gap: 1rem; align-items: start; }
+.ehm-pitch { position: relative; margin: 0; min-width: 0; }
+.ehm-pitch svg { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 10px 26px rgba(15, 23, 42, .18); }
+.ehm-direction { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .45rem; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #64748b; }
+.ehm-direction__arrow { display: inline-flex; align-items: center; gap: .4rem; color: #0f172a; }
+.ehm-overlay { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); margin: 0; width: min(84%, 340px); padding: .6rem .8rem; border-radius: 10px; background: rgba(15, 23, 42, .78); color: #fff; font-size: .78rem; font-weight: 600; text-align: center; line-height: 1.4; }
+.ehm-zone__pct { fill: #fff; font-size: 4.2px; font-weight: 800; text-anchor: middle; paint-order: stroke; stroke: rgba(15, 23, 42, .55); stroke-width: .5px; }
+.ehm-zone__n { fill: rgba(255, 255, 255, .85); font-size: 2.6px; font-weight: 700; text-anchor: middle; }
+.ehm-mark { stroke: #0f172a; stroke-width: .28; }
+.ehm-mark--attack { fill: #fbbf24; } .ehm-mark--passing { fill: #38bdf8; } .ehm-mark--defence { fill: #34d399; } .ehm-mark--goalkeeping { fill: #c084fc; } .ehm-mark--discipline { fill: #fb7185; }
+.ehm-mark.is-miss { fill: rgba(15, 23, 42, .35); stroke-width: .55; }
+.ehm-mark--attack.is-miss { stroke: #fbbf24; } .ehm-mark--passing.is-miss { stroke: #38bdf8; } .ehm-mark--defence.is-miss { stroke: #34d399; } .ehm-mark--goalkeeping.is-miss { stroke: #c084fc; } .ehm-mark--discipline.is-miss { stroke: #fb7185; }
+.ehm-mark.is-goal { fill: #fff; stroke: #f59e0b; stroke-width: .7; }
+.ehm-avg text { font-size: 2.5px; font-weight: 900; text-anchor: middle; letter-spacing: .02em; }
+
+.ehm-side { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+.ehm-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.ehm-kpis > div { border: 1px solid #e2e8f0; border-radius: 10px; padding: .55rem .6rem; background: #f8fafc; min-width: 0; }
+.ehm-kpis strong { display: block; font-size: 1.05rem; font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
+.ehm-kpis span { display: block; font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #64748b; margin-top: .15rem; }
+.ehm-bar__label { font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #475569; margin-bottom: .3rem; }
+.ehm-bar__track { display: flex; height: 22px; border-radius: 7px; overflow: hidden; background: #e2e8f0; }
+.ehm-bar__part { display: grid; place-items: center; min-width: 26px; font-size: .68rem; font-weight: 800; color: #fff; }
+.ehm-bar__part--0 { background: #1d4ed8; } .ehm-bar__part--1 { background: #0f766e; } .ehm-bar__part--2 { background: #c2410c; }
+.ehm-bar__keys { display: flex; flex-wrap: wrap; gap: .2rem .7rem; margin-top: .3rem; font-size: .68rem; color: #475569; font-weight: 600; }
+.ehm-bar__keys span { display: inline-flex; align-items: center; gap: .3rem; }
+.ehm-bar__dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.ehm-legend { display: flex; align-items: center; gap: .5rem; font-size: .68rem; font-weight: 700; color: #475569; }
+.ehm-legend__ramp { flex: 1; height: 9px; border-radius: 999px; background: linear-gradient(90deg, rgba(52, 211, 153, .45), #a3e635, #facc15, #f97316, #dc2626); }
+.ehm-legend--marks { flex-wrap: wrap; gap: .3rem .8rem; font-weight: 600; }
+.ehm-legend--marks span { display: inline-flex; align-items: center; gap: .3rem; }
+.ehm-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1.5px solid #0f172a; flex: none; }
+.ehm-dot--attack { background: #fbbf24; } .ehm-dot--passing { background: #38bdf8; } .ehm-dot--defence { background: #34d399; } .ehm-dot--goalkeeping { background: #c084fc; } .ehm-dot--discipline { background: #fb7185; }
+.ehm-dot.is-miss { background: transparent; border-color: #f59e0b; }
+.ehm-avgkey { width: 12px; height: 12px; border-radius: 50%; display: inline-block; background: #0f172a; border: 2px solid #fff; box-shadow: 0 0 0 1px #94a3b8; flex: none; }
+
+.ehm-timeline { list-style: none; margin: 0; padding: 0 .1rem; max-height: 360px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 10px; }
+.ehm-timeline li { display: grid; grid-template-columns: 3rem 12px minmax(0, 1fr) auto; gap: .2rem .55rem; align-items: center; padding: .5rem .6rem; border-top: 1px solid #f1f5f9; font-size: .8rem; }
+.ehm-timeline li:first-child { border-top: 0; }
+.ehm-timeline__min { font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums; }
+.ehm-timeline__what { min-width: 0; overflow-wrap: anywhere; }
+.ehm-timeline__what small { display: block; color: #64748b; font-size: .7rem; }
+.ehm-timeline__pos { justify-self: end; padding: .1rem .45rem; border-radius: 6px; background: #0f172a; color: #fff; font-size: .68rem; font-weight: 800; letter-spacing: .03em; }
+.ehm-timeline__zone { grid-column: 3 / -1; color: #64748b; font-size: .72rem; }
+
+@media (max-width: 760px) {
+  .ehm-stage { grid-template-columns: 1fr; }
+  .ehm-controls { flex-direction: column; align-items: stretch; }
+  .ehm-filters select { flex: 1 1 8rem; }
+}
+@media (prefers-reduced-motion: no-preference) { .ehm-tabs button, .ehm-chips button { transition: background-color .15s, color .15s; } }
+@media print {
+  .ehm { border-color: #cbd5e1; break-inside: avoid; page-break-inside: avoid; }
+  .ehm-head__chevron, .ehm-controls, .ehm-reset { display: none !important; }
+  .ehm-head { padding: .3rem .5rem; background: none; }
+  .ehm-head__icon { width: 20px; height: 20px; font-size: .6rem; border-radius: 6px; }
+  .ehm-body { padding: .35rem .5rem; }
+  .ehm-stage { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: .5rem; }
+  .ehm-pitch svg { box-shadow: none; max-height: 58mm; width: auto; max-width: 100%; margin: 0 auto; }
+  .ehm, .ehm-pitch svg, .ehm-bar__part, .ehm-dot, .ehm-legend__ramp { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ehm-side { gap: .35rem; }
+  .ehm-kpis > div { padding: .25rem .35rem; } .ehm-kpis strong { font-size: .8rem; }
+  .ehm-timeline { max-height: none; overflow: visible; }
+}
+
+/* Overview board: three upright pitches on a pale card (minutes by position · heat map · actions). */
+.ehm-board { background: linear-gradient(160deg, #f6f7ff 0%, #eceffc 55%, #e6eafb 100%); border: 1px solid #dfe4f6; border-radius: 14px; padding: 1.1rem 1rem 1rem; color: #0f1b4d; }
+.ehm-board__head { text-align: center; margin-bottom: .9rem; }
+.ehm-board__head h4 { margin: 0; font-size: clamp(1.15rem, 2.6vw, 1.6rem); font-weight: 800; letter-spacing: -.01em; color: #0b1437; }
+.ehm-board__head p { margin: .2rem 0 0; font-size: .92rem; color: #33406e; }
+.ehm-board__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.75rem, 3vw, 2.25rem); align-items: start; }
+.ehm-board figure { margin: 0; min-width: 0; text-align: center; }
+.ehm-board figcaption { min-height: 2rem; display: flex; align-items: center; justify-content: center; margin-bottom: .45rem; font-size: clamp(.82rem, 1.5vw, 1.02rem); font-weight: 600; color: #101a44; }
+.ehm-board__pick { max-width: 100%; border: 1px solid #c3cbea; border-radius: 8px; background: #fff; color: #101a44; font: inherit; font-weight: 600; padding: .25rem .5rem; }
+.ehm-up { display: block; width: 100%; max-width: 260px; height: auto; margin: 0 auto; }
+.ehm-up__lines { stroke: #b4bfe4; stroke-width: .34; }
+.ehm-bubble circle { fill: #0c2a8f; stroke: #f6f7ff; stroke-width: .5; }
+.ehm-bubble text { fill: #fff; font-weight: 700; text-anchor: middle; dominant-baseline: middle; font-family: inherit; }
+.ehm-bubble .ehm-bubble__code { fill: #33406e; font-size: 2.7px; font-weight: 700; letter-spacing: .04em; }
+.ehm-area { fill: rgba(40, 72, 170, .26); stroke: rgba(40, 72, 170, .32); stroke-width: .3; stroke-linejoin: round; }
+.ehm-pin { fill: #0c2a8f; }
+.ehm-board__note { margin: .45rem 0 0; font-size: .74rem; color: #4a5682; line-height: 1.35; }
+@media (max-width: 640px) { .ehm-board__grid { grid-template-columns: 1fr; gap: 1.1rem; } .ehm-up { max-width: 230px; } }
+@media print { .ehm-board { background: #fff; border-color: #cbd5e1; break-inside: avoid; } }

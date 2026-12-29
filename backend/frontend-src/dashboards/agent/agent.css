@@ -1,0 +1,65 @@
+/* EnejiStats Agent Dashboard — styles unique to representation work (roster, discovery, proposals). */
+.ag-core .ag-proposal-code { font-family: var(--mono); font-weight: 800; letter-spacing: .08em; background: #f1f5f9; border: 1px dashed #94a3b8; border-radius: 6px; padding: .1rem .45rem; }
+.ag-core .ag-alert-row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; padding: .55rem .7rem; border: 1px solid #fde68a; background: #fffbeb; border-radius: 10px; margin-bottom: .45rem; font-size: .8rem; }
+.ag-core .ag-alert-row--red { border-color: #fecaca; background: #fef2f2; }
+.ag-core .ag-alert-row > span { flex: 1; min-width: 160px; }
+.ag-core .ag-detail-head { display: flex; gap: .9rem; align-items: center; margin-bottom: .9rem; flex-wrap: wrap; }
+.ag-core .ag-detail-head h4 { font-size: 1.1rem; font-weight: 900; }
+.ag-core .ag-match-list { max-height: 260px; overflow-y: auto; }
+.ag-core .ag-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem; }
+.ag-core .ag-quick button { display: flex; flex-direction: column; gap: .3rem; align-items: flex-start; text-align: left; border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: .75rem; font-size: .82rem; font-weight: 700; color: var(--text); transition: border-color .18s, transform .18s; }
+.ag-core .ag-quick button:hover { border-color: var(--primary); transform: translateY(-2px); }
+.ag-core .ag-quick i { color: var(--primary); font-size: 1.1rem; }
+.ag-core .ag-quick span { font-size: .72rem; font-weight: 500; color: var(--text-light); }
+
+/* ── Account tab: danger zone (account deletion request) ── */
+.ag-core .danger-zone { border: 1px solid #fecaca; border-left: 4px solid #dc2626; margin-top: 1rem; }
+.ag-core .danger-title { color: #dc2626; font-size: 1rem; font-weight: 800; margin: 0 0 .4rem; display: flex; align-items: center; gap: .5rem; }
+.ag-core .danger-hint { color: #475569; font-size: .88rem; line-height: 1.55; margin: 0 0 .9rem; max-width: 70ch; }
+.ag-core .danger-note { display: flex; flex-direction: column; gap: .3rem; background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #dc2626; border-radius: 8px; padding: .75rem .9rem; margin: 0 0 .9rem; font-size: .86rem; color: #7f1d1d; }
+.ag-core .danger-note--info { background: #f8fafc; border-color: #e2e8f0; border-left-color: #64748b; color: #334155; }
+.ag-core .danger-note__reason { overflow-wrap: anywhere; }
+.ag-core .danger-zone .btn-row { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+/* ── Header: light / dark theme switch ── */
+.ag-core .theme-toggle { width: 34px; height: 34px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.12); color: #fff; font-size: .9rem; cursor: pointer; transition: background .2s, transform .2s; }
+.ag-core .theme-toggle:hover { background: rgba(255,255,255,.24); }
+.ag-core .theme-toggle:focus-visible { outline: 2px solid #ffd700; outline-offset: 2px; }
+.ag-core .theme-toggle:active { transform: scale(.94); }
+@media (prefers-reduced-motion: reduce) { .ag-core .theme-toggle { transition: none; } }
+
+/* ── Time limits: countdown chips on cards, and the header list with early warnings ── */
+.countdown { display: inline-flex; align-items: center; gap: .35rem; padding: .22rem .6rem; border-radius: 999px; font-size: .76rem; font-weight: 600; line-height: 1.3; white-space: nowrap; border: 1px solid #bfdbfe; background: #eff6ff; color: #1e40af; font-variant-numeric: tabular-nums; }
+.countdown .countdown__time { font-weight: 800; }
+.countdown--compact { padding: .12rem .5rem; font-size: .72rem; }
+.countdown--soon { border-color: #fde68a; background: #fffbeb; color: #92400e; }
+.countdown--urgent { border-color: #fdba74; background: #fff7ed; color: #9a3412; }
+.countdown--critical { border-color: #fca5a5; background: #fef2f2; color: #991b1b; animation: countdown-pulse 1.2s ease-in-out infinite; }
+.countdown--over { border-color: #e2e8f0; background: #f1f5f9; color: #475569; }
+@keyframes countdown-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, .35); } 50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0); } }
+.countdown-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: .45rem 0; }
+.countdown-row__note { font-size: .78rem; color: #475569; }
+
+.ag-core .deadline-center { position: relative; flex: 0 0 auto; }
+.ag-core .deadline-chip { display: inline-flex; align-items: center; gap: .4rem; height: 34px; padding: 0 .65rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.12); color: #fff; font-size: .78rem; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; transition: background .2s; }
+.ag-core .deadline-chip:hover { background: rgba(255,255,255,.24); }
+.ag-core .deadline-chip:focus-visible { outline: 2px solid #ffd700; outline-offset: 2px; }
+.ag-core .deadline-chip__count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #ffd700; color: #1e1e2f; font-size: .68rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.ag-core .deadline-chip--soon { border-color: #fbbf24; background: rgba(251,191,36,.22); }
+.ag-core .deadline-chip--urgent { border-color: #fb923c; background: rgba(249,115,22,.35); }
+.ag-core .deadline-chip--critical { border-color: #f87171; background: #dc2626; animation: countdown-pulse 1.2s ease-in-out infinite; }
+.ag-core .deadline-panel { position: absolute; top: calc(100% + 10px); right: 0; width: min(380px, calc(100vw - 24px)); max-height: min(70vh, 520px); overflow: auto; background: #ffffff; color: #1e293b; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 18px 40px rgba(2, 6, 23, .28); z-index: 2000; text-align: left; }
+.ag-core .deadline-panel__head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .7rem .9rem; border-bottom: 1px solid #e2e8f0; font-size: .88rem; color: #0f172a; position: sticky; top: 0; background: #ffffff; }
+.ag-core .deadline-panel__close { border: 0; background: none; font-size: 1.3rem; line-height: 1; color: #64748b; cursor: pointer; padding: 0 .25rem; }
+.ag-core .deadline-list { list-style: none; margin: 0; padding: .35rem; }
+.ag-core .deadline-item { display: flex; gap: .65rem; padding: .65rem .55rem; border-radius: 8px; }
+.ag-core .deadline-item + .deadline-item { border-top: 1px solid #f1f5f9; }
+.ag-core .deadline-item__icon { flex: 0 0 30px; height: 30px; border-radius: 8px; background: #eff6ff; color: #1e40af; display: inline-flex; align-items: center; justify-content: center; font-size: .8rem; }
+.ag-core .deadline-item__body { min-width: 0; flex: 1; }
+.ag-core .deadline-item__title { font-size: .84rem; font-weight: 700; color: #0f172a; overflow-wrap: anywhere; }
+.ag-core .deadline-item__detail { font-size: .76rem; color: #475569; margin-top: .15rem; line-height: 1.45; }
+.ag-core .deadline-item__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; margin-top: .45rem; }
+.ag-core .deadline-item__open { border: 0; background: none; color: #1d4ed8; font-size: .76rem; font-weight: 700; cursor: pointer; padding: .15rem 0; }
+.ag-core .deadline-item__open:hover { text-decoration: underline; }
+@media (max-width: 520px) { .ag-core .deadline-chip__time { display: none; } .ag-core .deadline-panel { position: fixed; top: 64px; right: 12px; left: 12px; width: auto; } }
+@media (prefers-reduced-motion: reduce) { .countdown--critical, .ag-core .deadline-chip--critical { animation: none; } }

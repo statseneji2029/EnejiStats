@@ -1,0 +1,190 @@
+{
+  "_ConfirmDialog-Pk8gqqmU.js": {
+    "file": "dashboards/club/ConfirmDialog-Pk8gqqmU.js",
+    "name": "ConfirmDialog",
+    "imports": [
+      "frontend-src/dashboards/club/index.tsx",
+      "_ModalDrawer-rXGE2Al9.js"
+    ]
+  },
+  "_ModalDrawer-rXGE2Al9.js": {
+    "file": "dashboards/club/ModalDrawer-rXGE2Al9.js",
+    "name": "ModalDrawer",
+    "imports": [
+      "frontend-src/dashboards/club/index.tsx"
+    ]
+  },
+  "_PendingPayments-!~{00g}~.js": {
+    "file": "dashboards/club/PendingPayments-BwzWT8gv.css",
+    "src": "_PendingPayments-!~{00g}~.js"
+  },
+  "_PendingPayments-CyblhFS0.js": {
+    "file": "dashboards/club/PendingPayments-CyblhFS0.js",
+    "name": "PendingPayments",
+    "imports": [
+      "frontend-src/dashboards/club/index.tsx"
+    ],
+    "css": [
+      "dashboards/club/PendingPayments-BwzWT8gv.css"
+    ]
+  },
+  "_PrintFrame-DLYzR6OP.js": {
+    "file": "dashboards/club/PrintFrame-DLYzR6OP.js",
+    "name": "PrintFrame",
+    "imports": [
+      "frontend-src/dashboards/club/index.tsx"
+    ]
+  },
+  "_SubTabs-DJmOIuA5.js": {
+    "file": "dashboards/club/SubTabs-DJmOIuA5.js",
+    "name": "SubTabs",
+    "imports": [
+      "frontend-src/dashboards/club/index.tsx"
+    ]
+  },
+  "_positions-DPPw7VmR.js": {
+    "file": "dashboards/club/positions-DPPw7VmR.js",
+    "name": "positions"
+  },
+  "_useManagement-B-TSCC8t.js": {
+    "file": "dashboards/club/useManagement-B-TSCC8t.js",
+    "name": "useManagement",
+    "imports": [
+      "frontend-src/dashboards/club/index.tsx",
+      "_ModalDrawer-rXGE2Al9.js"
+    ]
+  },
+  "frontend-src/dashboards/club/components/PaymentWizard.tsx": {
+    "file": "dashboards/club/PaymentWizard-BW22rhcL.js",
+    "name": "PaymentWizard",
+    "src": "frontend-src/dashboards/club/components/PaymentWizard.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/club/index.tsx"
+    ],
+    "css": [
+      "dashboards/club/PaymentWizard-DLKkqN1_.css"
+    ]
+  },
+  "frontend-src/dashboards/club/index.tsx": {
+    "file": "dashboards/club/club-B0NZj-2m.js",
+    "name": "club",
+    "src": "frontend-src/dashboards/club/index.tsx",
+    "isEntry": true,
+    "dynamicImports": [
+      "frontend-src/dashboards/club/tabs/ProfileTab.tsx",
+      "frontend-src/dashboards/club/tabs/StatsTab.tsx",
+      "frontend-src/dashboards/club/tabs/SquadTab.tsx",
+      "frontend-src/dashboards/club/tabs/MatchCentreTab.tsx",
+      "frontend-src/dashboards/club/tabs/TokensTab.tsx",
+      "frontend-src/dashboards/club/tabs/MediaTab.tsx",
+      "frontend-src/dashboards/club/tabs/NotificationsTab.tsx",
+      "frontend-src/dashboards/club/tabs/AccountTab.tsx",
+      "frontend-src/dashboards/club/components/PaymentWizard.tsx"
+    ],
+    "css": [
+      "dashboards/club/club-Dz85LjDO.css"
+    ]
+  },
+  "frontend-src/dashboards/club/tabs/AccountTab.tsx": {
+    "file": "dashboards/club/AccountTab-CcV-XM3M.js",
+    "name": "AccountTab",
+    "src": "frontend-src/dashboards/club/tabs/AccountTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/club/index.tsx",
+      "_useManagement-B-TSCC8t.js",
+      "_SubTabs-DJmOIuA5.js",
+      "_ConfirmDialog-Pk8gqqmU.js",
+      "_ModalDrawer-rXGE2Al9.js"
+    ]
+  },
+  "frontend-src/dashboards/club/tabs/MatchCentreTab.tsx": {
+    "file": "dashboards/club/MatchCentreTab-ZS6UnGfE.js",
+    "name": "MatchCentreTab",
+    "src": "frontend-src/dashboards/club/tabs/MatchCentreTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/club/index.tsx",
+      "_ConfirmDialog-Pk8gqqmU.js",
+      "_ModalDrawer-rXGE2Al9.js",
+      "_positions-DPPw7VmR.js"
+    ],
+    "css": [
+      "dashboards/club/MatchCentreTab-BggPW_re.css"
+    ]
+  },
+  "frontend-src/dashboards/club/tabs/MediaTab.tsx": {
+    "file": "dashboards/club/MediaTab-C8KQ3FQK.js",
+    "name": "MediaTab",
+    "src": "frontend-src/dashboards/club/tabs/MediaTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/club/index.tsx",
+      "_ConfirmDialog-Pk8gqqmU.js",
+      "_ModalDrawer-rXGE2Al9.js",
+      "_SubTabs-DJmOIuA5.js"
+    ]
+  },
+  "frontend-src/dashboards/club/tabs/NotificationsTab.tsx": {
+    "file": "dashboards/club/NotificationsTab-o7C-bCn8.js",
+    "name": "NotificationsTab",
+    "src": "frontend-src/dashboards/club/tabs/NotificationsTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/club/index.tsx",
+      "_PendingPayments-CyblhFS0.js",
+      "_SubTabs-DJmOIuA5.js"
+    ]
+  },
+  "frontend-src/dashboards/club/tabs/ProfileTab.tsx": {
+    "file": "dashboards/club/ProfileTab-D763V463.js",
+    "name": "ProfileTab",
+    "src": "frontend-src/dashboards/club/tabs/ProfileTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/club/index.tsx",
+      "_useManagement-B-TSCC8t.js",
+      "_PrintFrame-DLYzR6OP.js",
+      "_ModalDrawer-rXGE2Al9.js"
+    ]
+  },
+  "frontend-src/dashboards/club/tabs/SquadTab.tsx": {
+    "file": "dashboards/club/SquadTab-EqhMoqWG.js",
+    "name": "SquadTab",
+    "src": "frontend-src/dashboards/club/tabs/SquadTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/club/index.tsx",
+      "_PrintFrame-DLYzR6OP.js",
+      "_positions-DPPw7VmR.js",
+      "_ModalDrawer-rXGE2Al9.js"
+    ],
+    "css": [
+      "dashboards/club/SquadTab-Box1hU39.css"
+    ]
+  },
+  "frontend-src/dashboards/club/tabs/StatsTab.tsx": {
+    "file": "dashboards/club/StatsTab-Bk1VFEto.js",
+    "name": "StatsTab",
+    "src": "frontend-src/dashboards/club/tabs/StatsTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/club/index.tsx",
+      "_PrintFrame-DLYzR6OP.js"
+    ],
+    "css": [
+      "dashboards/club/StatsTab-B-vdX3MZ.css"
+    ]
+  },
+  "frontend-src/dashboards/club/tabs/TokensTab.tsx": {
+    "file": "dashboards/club/TokensTab-D7Cpfu48.js",
+    "name": "TokensTab",
+    "src": "frontend-src/dashboards/club/tabs/TokensTab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend-src/dashboards/club/index.tsx",
+      "_PendingPayments-CyblhFS0.js"
+    ]
+  }
+}
